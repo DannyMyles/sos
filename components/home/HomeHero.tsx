@@ -5,8 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, MapPin } from 'lucide-react'
 import { formatDate } from '@/lib/api'
-import { whatsappLink } from '@/lib/contact'
-import { PHOTOS } from '@/lib/site'
+import { PHOTOS, waLink } from '@/lib/site'
+import { useSite } from '@/components/site/SiteProvider'
 import { useAdventures } from '@/components/adventures/AdventureBrowser'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
@@ -24,7 +24,11 @@ const INTERVAL = 6000
  * run, an adventure-first headline, and a live "Next up" pill.
  */
 export default function HomeHero() {
-  const { adventures, loading } = useAdventures()
+  const site = useSite()
+  // Headline, intro and buttons can be edited in Admin → Settings → Home hero.
+  const hero = site.settings.hero ?? {}
+  const secondaryHref = hero.secondaryCtaUrl || waLink(site, `Hi ${site.name}! I’d like to plan a private adventure for my group.`)
+  const { adventures, loading } = useAdventures('adventure')
   const next = adventures.find((a) => a.spotsRemaining > 0) ?? adventures[0]
   const [slide, setSlide] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -86,24 +90,25 @@ export default function HomeHero() {
           </div>
 
           <h1 className="enter-up enter-delay-1 display mt-6 text-[clamp(3rem,1.2rem+6.4vw,7.25rem)]">
-            Your next adventure <span className="text-accent-500">starts here.</span>
+            {hero.title || 'Your next adventure'} <span className="text-accent-500">{hero.highlight || 'starts here.'}</span>
           </h1>
           <p className="enter-up enter-delay-2 mt-7 max-w-2xl text-base leading-relaxed text-white/80 md:text-xl">
-            Guided river rafting, rock climbing, cycling and safaris across Kenya, with a crew that keeps it
-            safe and fun. Pick a trip, add your name and phone, and confirm on WhatsApp.
+            {hero.subtitle ||
+              'Guided group trips to Kenya’s mountains, rivers and parks. Choose a date, save your spot in a minute and we confirm on WhatsApp.'}
           </p>
           <div className="enter-up enter-delay-3 mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/adventures" className="btn btn-primary">
-              Find an adventure <ArrowRight className="arrow" />
+            <Link href={hero.primaryCtaUrl || '/adventures'} className="btn btn-primary">
+              {hero.primaryCtaLabel || 'Find an adventure'} <ArrowRight className="arrow" />
             </Link>
-            <a
-              href={whatsappLink('Hi Source of Adventure! I’d like to plan a private adventure for my group.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline-light"
-            >
-              <WhatsAppIcon /> Plan a private trip
-            </a>
+            {/^https?:/.test(secondaryHref) ? (
+              <a href={secondaryHref} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
+                {secondaryHref.includes('wa.me') && <WhatsAppIcon />} {hero.secondaryCtaLabel || 'Plan a private trip'}
+              </a>
+            ) : (
+              <Link href={secondaryHref} className="btn btn-outline-light">
+                {hero.secondaryCtaLabel || 'Plan a private trip'}
+              </Link>
+            )}
           </div>
         </div>
 

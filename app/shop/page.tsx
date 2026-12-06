@@ -7,8 +7,7 @@ import Footer from '@/components/ui/Footer'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 import ShopBrowser from '@/components/shop/ShopBrowser'
 import { api } from '@/lib/api'
-import { whatsappLink } from '@/lib/contact'
-import { PHOTOS } from '@/lib/site'
+import { getSite, PHOTOS, waLink } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Shop',
@@ -26,6 +25,7 @@ async function load() {
 }
 
 export default async function Shop() {
+  const site = await getSite()
   const { products, categories } = await load()
   return (
     <>
@@ -54,7 +54,7 @@ export default async function Shop() {
                 <h2 className="headline headline-sm mt-5 text-stone-900">New merch is on the way</h2>
                 <p className="mt-3 text-stone-500">Our shop is being stocked. Ask us on WhatsApp what’s available right now.</p>
                 <a
-                  href={whatsappLink('Hi Source of Adventure! What merchandise do you have available?')}
+                  href={waLink(site, `Hi ${site.name}! What merchandise do you have available?`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp mt-8"

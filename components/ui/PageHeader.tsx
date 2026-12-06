@@ -23,7 +23,17 @@ export default function PageHeader({ eyebrow, title, highlight, subtitle, image,
   return (
     <section className="relative isolate flex min-h-[26rem] items-end overflow-hidden bg-stone-950 text-white md:min-h-[34rem]">
       <div className="parallax absolute inset-0 -z-20" aria-hidden>
-        <Image src={image} alt="" fill priority sizes="100vw" className="ken-burns object-cover" style={{ objectPosition: focus }} />
+        <Image
+          src={image}
+          alt=""
+          fill
+          priority
+          // Admin-supplied URLs may come from any host; only Unsplash is optimised.
+          unoptimized={/^https?:/.test(image) && !image.startsWith('https://images.unsplash.com/')}
+          sizes="100vw"
+          className="ken-burns object-cover"
+          style={{ objectPosition: focus }}
+        />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950 via-stone-950/55 to-stone-950/30" aria-hidden />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-stone-950/70 via-stone-950/20 to-transparent" aria-hidden />

@@ -11,7 +11,7 @@ import AdventureBrowser, { useAdventures } from '@/components/adventures/Adventu
  * below already offers private trips and activities.
  */
 export default function UpcomingSection() {
-  const { adventures, loading, error } = useAdventures()
+  const { adventures, loading, error } = useAdventures('adventure')
   if (loading || (!error && adventures.length === 0)) return null
   return (
     <section id="upcoming" className="section border-y border-stone-200 bg-white">

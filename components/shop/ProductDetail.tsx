@@ -4,12 +4,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Check, Minus, Plus, ShoppingBag } from 'lucide-react'
 import { formatKES, type Product } from '@/lib/api'
-import { whatsappLink } from '@/lib/contact'
+import { useSite } from '@/components/site/SiteProvider'
+import { waLink } from '@/lib/site'
 import { imageFor, useCart } from '@/lib/cart'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 import ProductImage from './ProductImage'
 
 export default function ProductDetail({ product }: { product: Product }) {
+  const site = useSite()
   const add = useCart((s) => s.add)
   const [color, setColor] = useState<string | undefined>(product.colors.length === 1 ? product.colors[0] : undefined)
   const [size, setSize] = useState<string | undefined>(product.sizes.length === 1 ? product.sizes[0] : undefined)
@@ -131,7 +133,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           )}
 
           <a
-            href={whatsappLink(`Hi Source of Adventure! I have a question about the ${product.name}.`)}
+            href={waLink(site, `Hi ${site.name}! I have a question about the ${product.name}.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-stone-600 hover:text-stone-900"

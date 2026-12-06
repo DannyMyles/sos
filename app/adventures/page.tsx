@@ -7,8 +7,7 @@ import Footer from '@/components/ui/Footer'
 import { Suspense } from 'react'
 import AdventureBrowser from '@/components/adventures/AdventureBrowser'
 import AdventureBrowserFromUrl from '@/components/adventures/AdventureBrowserFromUrl'
-import { whatsappLink } from '@/lib/contact'
-import { PHOTOS } from '@/lib/site'
+import { getSite, pageHeader, PHOTOS, waLink } from '@/lib/site'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 export const metadata: Metadata = {
@@ -16,17 +15,27 @@ export const metadata: Metadata = {
   description: 'Upcoming hikes, rafting, cycling, climbing and safari trips. Book your spot on WhatsApp.',
 }
 
-export default function Adventures() {
+export const dynamic = 'force-dynamic'
+
+export default async function Adventures() {
+  const site = await getSite()
+  const header = pageHeader(site, 'adventures', {
+    eyebrow: 'Adventures & tours',
+    title: 'Find your next',
+    highlight: 'adventure',
+    subtitle: 'Pick a trip, tell us how many are coming, and confirm on WhatsApp. No account and no online payment.',
+    imageUrl: PHOTOS.mountain,
+  })
   return (
     <>
       <Navigation />
       <main id="main">
         <PageHeader
-          eyebrow="Adventures & tours"
-          title="Find your next"
-          highlight="adventure"
-          subtitle="Pick a trip, tell us how many are coming, and confirm on WhatsApp. No account and no online payment."
-          image={PHOTOS.mountain}
+          eyebrow={header.eyebrow}
+          title={header.title}
+          highlight={header.highlight}
+          subtitle={header.subtitle}
+          image={header.imageUrl}
           focus="center 40%"
         >
           <Link href="/calendar" className="btn btn-outline-light">
@@ -55,14 +64,14 @@ export default function Adventures() {
               </div>
               <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
                 <a
-                  href={whatsappLink('Hi Source of Adventure! I’d like to plan a private trip for my group.')}
+                  href={waLink(site, `Hi ${site.name}! I’d like to plan a private trip for my group.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
                   <WhatsAppIcon /> Plan on WhatsApp
                 </a>
-                <Link href="/contact" className="btn btn-outline-light">Send an enquiry</Link>
+                <Link href="/corporate" className="btn btn-outline-light">Corporate &amp; groups</Link>
               </div>
             </aside>
           </div>

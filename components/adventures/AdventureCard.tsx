@@ -31,7 +31,7 @@ export default function AdventureCard({ adventure, onBook }: { adventure: Advent
         {adventure.image ? (
           // Admin-uploaded images can come from any host, so a plain <img> is used.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={adventure.image} alt={adventure.title} loading="lazy" className="zoom-img h-full w-full object-cover" />
+          <img src={adventure.image} alt={adventure.title} loading="lazy" className="zoom-img h-full w-full object-cover object-[50%_25%]" />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-800 to-stone-950">
             <Mountain className="h-14 w-14 text-accent-500/60" />
@@ -98,7 +98,7 @@ export default function AdventureCard({ adventure, onBook }: { adventure: Advent
             </p>
           </div>
           <button onClick={() => onBook(adventure)} disabled={full} className="btn btn-primary btn-sm">
-            {full ? 'Full' : 'Book now'}
+            {full ? 'Full' : adventure.kind === 'event' ? 'Save my spot' : 'Book now'}
           </button>
         </div>
       </div>

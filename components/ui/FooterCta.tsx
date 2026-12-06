@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { useAdventures } from '@/components/adventures/AdventureBrowser'
-import { whatsappLink } from '@/lib/contact'
+import { useSite } from '@/components/site/SiteProvider'
+import { waLink } from '@/lib/site'
 import WhatsAppIcon from './WhatsAppIcon'
 
 /**
@@ -12,6 +13,7 @@ import WhatsAppIcon from './WhatsAppIcon'
  * (a private trip or an activity) instead of an empty list.
  */
 export default function FooterCta() {
+  const site = useSite()
   const { adventures, loading } = useAdventures()
   if (loading || adventures.length > 0) {
     return (
@@ -26,7 +28,7 @@ export default function FooterCta() {
   return (
     <>
       <a
-        href={whatsappLink('Hi Source of Adventure! I’d like to plan a private adventure for my group.')}
+        href={waLink(site, `Hi ${site.name}! I’d like to plan a private adventure for my group.`)}
         target="_blank"
         rel="noopener noreferrer"
         className="btn btn-dark"

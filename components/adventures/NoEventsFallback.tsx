@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, BellRing, Dumbbell } from 'lucide-react'
-import { whatsappLink } from '@/lib/contact'
+import { useSite } from '@/components/site/SiteProvider'
+import { waLink } from '@/lib/site'
 import { ACTIVITIES } from '@/lib/activities'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
@@ -10,7 +11,9 @@ import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
  * "coming soon" box, it points visitors to adventures they can still book:
  * guided activities for their group and a private trip on a date they choose.
  */
-export default function NoEventsFallback({ privateTrip = true }: { privateTrip?: boolean }) {
+export default function NoEventsFallback({ privateTrip = true, kind = 'adventure' }: { privateTrip?: boolean; kind?: 'adventure' | 'event' }) {
+  const site = useSite()
+  const noun = kind === 'event' ? 'event' : 'adventure'
   return (
     <div className="space-y-6">
       <div className="reveal flex flex-col gap-5 rounded-xl border border-accent-200 bg-accent-50 p-6 sm:flex-row sm:items-center sm:justify-between md:px-8">
@@ -19,12 +22,12 @@ export default function NoEventsFallback({ privateTrip = true }: { privateTrip?:
             <BellRing className="h-5 w-5" />
           </span>
           <div>
-            <p className="font-extrabold text-stone-900">New group adventure dates are being planned</p>
+            <p className="font-extrabold text-stone-900">New {noun === 'event' ? 'event' : 'group adventure'} dates are being planned</p>
             <p className="mt-1 text-sm text-stone-600">Get told first on WhatsApp, or book one of these for your own group on a date that suits you.</p>
           </div>
         </div>
         <a
-          href={whatsappLink('Hi Source of Adventure! Please let me know when the next adventure is announced.')}
+          href={waLink(site, `Hi ${site.name}! Please let me know when the next ${noun} is announced.`)}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-dark btn-sm shrink-0"
@@ -49,7 +52,7 @@ export default function NoEventsFallback({ privateTrip = true }: { privateTrip?:
             {ACTIVITIES.map((a) => (
               <li key={a.title}>
                 <a
-                  href={whatsappLink(`Hi Source of Adventure! I'd like to book ${a.title} for my group.`)}
+                  href={waLink(site, `Hi ${site.name}! I'd like to book ${a.title} for my group.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center gap-4 px-6 py-4 transition-colors hover:bg-stone-50 md:px-8"
@@ -80,7 +83,7 @@ export default function NoEventsFallback({ privateTrip = true }: { privateTrip?:
             <p className="mt-3 text-white/70">Team, club or friends: tell us the date, group size and kind of day you want, and we’ll put it together.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col">
               <a
-                href={whatsappLink('Hi Source of Adventure! I’d like to plan a private adventure for my group.')}
+                href={waLink(site, `Hi ${site.name}! I’d like to plan a private adventure for my group.`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"

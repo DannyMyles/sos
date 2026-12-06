@@ -4,32 +4,44 @@ import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
 import Footer from '@/components/ui/Footer'
 import ContactForm from '@/components/contact/ContactForm'
-import { EMAIL, HOURS, LOCATION, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from '@/lib/contact'
-import { PHOTOS } from '@/lib/site'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
+import FaqList from '@/components/faq/FaqList'
+import SectionHeading from '@/components/ui/SectionHeading'
+import { api, safe } from '@/lib/api'
+import { getSite, pageHeader, PHOTOS, telHref, waLink } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Contact Us',
   description: 'Questions, group bookings or a private adventure? Call, email or WhatsApp Source of Adventure in Nairobi.',
 }
 
-const channels = [
-  { icon: Phone, label: 'Call us', value: PHONE_DISPLAY, href: `tel:${PHONE_TEL}`, note: HOURS },
-  { icon: Mail, label: 'Email', value: EMAIL, href: `mailto:${EMAIL}`, note: 'For bookings, partnerships and private trips' },
-  { icon: MapPin, label: 'Based in', value: LOCATION, note: 'Adventures run at locations across Kenya' },
-]
+export const dynamic = 'force-dynamic'
 
-export default function Contact() {
+export default async function Contact() {
+  const [site, faqs] = await Promise.all([getSite(), safe(api.faqs(), [])])
+  const header = pageHeader(site, 'contact', {
+    eyebrow: 'Contact',
+    title: 'Let’s plan your',
+    highlight: 'trip',
+    subtitle: 'Questions, group bookings or a private adventure? We usually reply within the hour on WhatsApp.',
+    imageUrl: PHOTOS.desert,
+  })
+  const channels = [
+    site.contactPhone && { icon: Phone, label: 'Call us', value: site.contactPhone, href: telHref(site.contactPhone), note: site.settings.hours ?? '' },
+    site.contactEmail && { icon: Mail, label: 'Email', value: site.contactEmail, href: `mailto:${site.contactEmail}`, note: 'For bookings, partnerships and private trips' },
+    site.location && { icon: MapPin, label: 'Based in', value: site.location, href: undefined, note: 'Adventures run at locations across Kenya' },
+  ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href?: string; note: string }[]
+
   return (
     <>
       <Navigation />
       <main id="main">
         <PageHeader
-          eyebrow="Contact"
-          title="Let’s plan your"
-          highlight="trip"
-          subtitle="Questions, group bookings or a private adventure? We usually reply within the hour on WhatsApp."
-          image={PHOTOS.desert}
+          eyebrow={header.eyebrow}
+          title={header.title}
+          highlight={header.highlight}
+          subtitle={header.subtitle}
+          image={header.imageUrl}
           focus="center 50%"
         />
 
@@ -38,7 +50,7 @@ export default function Contact() {
             {/* Channels */}
             <div className="space-y-5 lg:col-span-5">
               <a
-                href={whatsappLink('Hi Source of Adventure! I have a question.')}
+                href={waLink(site, `Hi ${site.name}! I have a question.`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="reveal group grain block overflow-hidden rounded-xl bg-stone-950 p-8 text-white md:p-10"
@@ -68,23 +80,25 @@ export default function Contact() {
                         <p className="mt-1 font-bold text-stone-900">{value}</p>
                       )}
                       <p className="mt-1 flex items-center gap-1.5 text-sm text-stone-500">
-                        {label === 'Call us' && <Clock className="h-3.5 w-3.5" />} {note}
+                        {label === 'Call us' && note && <Clock className="h-3.5 w-3.5" />} {note}
                       </p>
                     </div>
                   </li>
                 ))}
               </ul>
 
+              {site.contactPhone && (
               <div className="reveal flex items-start gap-4 rounded-xl border border-red-200 bg-red-50 p-6">
                 <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
                 <div>
                   <p className="font-bold text-red-900">On an adventure and need help?</p>
                   <p className="mt-1 text-sm text-red-800/80">For emergencies during adventures, contact our 24/7 safety team.</p>
-                  <a href={`tel:${PHONE_TEL}`} className="mt-1 inline-block py-2.5 font-black text-red-700 hover:underline">
-                    Emergency line: {PHONE_DISPLAY}
+                  <a href={telHref(site.contactPhone)} className="mt-1 inline-block py-2.5 font-black text-red-700 hover:underline">
+                    Emergency line: {site.contactPhone}
                   </a>
                 </div>
               </div>
+              )}
             </div>
 
             {/* Form */}
@@ -96,6 +110,15 @@ export default function Contact() {
             </div>
           </div>
         </section>
+
+        {faqs.length > 0 && (
+          <section className="section bg-white">
+            <div className="shell max-w-4xl">
+              <SectionHeading align="center" eyebrow="FAQ" title={<>Questions, <span className="text-accent-500">answered</span></>} />
+              <FaqList faqs={faqs} />
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </>

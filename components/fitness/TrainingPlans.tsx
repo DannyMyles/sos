@@ -1,16 +1,15 @@
+import { getSite, waLink } from '@/lib/site'
 import { Check, Zap } from 'lucide-react'
-import { api, type TrainingPlan } from '@/lib/api'
-import { whatsappLink } from '@/lib/contact'
 import { CLASSES } from '@/lib/classes'
 import SectionHeading from '@/components/ui/SectionHeading'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 /**
- * Ways to train, as package cards. Uses the plans published in
- * Admin → Plans; until there are any, it shows the three ways to train
- * that the site already describes (classes, coaches) with prices on request.
+ * The three ways to train that the site describes (classes, coaching, trail
+ * prep), with prices on request. Bookable classes with prices live in
+ * Admin → Activities & classes and show in the Classes section above.
  */
-const FALLBACK: (Omit<TrainingPlan, 'id' | 'image' | 'order' | 'published'> & { tag: string })[] = [
+const PLANS: { tag: string; title: string; description: string; features: string[]; price: string; popular: boolean }[] = [
   {
     tag: `${CLASSES.length} class formats`,
     title: 'Group outdoor classes',
@@ -37,17 +36,9 @@ const FALLBACK: (Omit<TrainingPlan, 'id' | 'image' | 'order' | 'published'> & { 
   },
 ]
 
-async function loadPlans() {
-  try {
-    return await api.trainingPlans()
-  } catch {
-    return []
-  }
-}
-
 export default async function TrainingPlans() {
-  const plans = await loadPlans()
-  const cards = plans.length > 0 ? plans.map((p) => ({ ...p, tag: '' })) : FALLBACK
+  const site = await getSite()
+  const cards = PLANS
   const cols = cards.length % 3 === 0 || cards.length > 4 ? 'lg:grid-cols-3' : cards.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-2'
 
   return (
@@ -60,7 +51,7 @@ export default async function TrainingPlans() {
         />
         <div className={`grid items-stretch gap-6 md:grid-cols-2 ${cols}`}>
           {cards.map((c, i) => {
-            const enquire = whatsappLink(`Hi Source of Adventure! I'm interested in the ${c.title} plan.`)
+            const enquire = waLink(site, `Hi ${site.name}! I'm interested in the ${c.title} plan.`)
             return (
               <article
                 key={c.title}

@@ -7,9 +7,8 @@ import PageHeader from '@/components/ui/PageHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
-import { whatsappLink } from '@/lib/contact'
 import { DESTINATIONS } from '@/lib/destinations'
-import { PHOTOS } from '@/lib/site'
+import { getSite, PHOTOS, waLink } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Destinations & Trips',
@@ -17,7 +16,8 @@ export const metadata: Metadata = {
     'Where we take you: Mt. Kenya, Sagana, Hell’s Gate, Diani, Lake Magadi and Karura Forest. See trip dates or plan a private trip on WhatsApp.',
 }
 
-export default function Destinations() {
+export default async function Destinations() {
+  const site = await getSite()
   return (
     <>
       <Navigation />
@@ -26,13 +26,13 @@ export default function Destinations() {
           eyebrow="Destinations & trips"
           title="Where we"
           highlight="take you"
-          subtitle="Six places across Kenya, from a forest in the city to the country’s highest mountain. Pick a place and join a trip, or plan one for your group."
+          subtitle="From a forest in the city to the country’s highest mountain. Join a trip to one of these places, or tell us where your group wants to go."
           image={PHOTOS.camping}
           focus="center 60%"
         >
           <a href="#places" className="btn btn-primary">Explore places</a>
           <a
-            href={whatsappLink('Hi Source of Adventure! I’d like to plan a trip.')}
+            href={waLink(site, `Hi ${site.name}! I’d like to plan a trip.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-outline-light"
@@ -97,7 +97,7 @@ export default function Destinations() {
                           See dates <ArrowRight className="arrow" />
                         </Link>
                         <a
-                          href={whatsappLink(`Hi Source of Adventure! I’d like to plan a trip to ${d.name}.`)}
+                          href={waLink(site, `Hi ${site.name}! I’d like to plan a trip to ${d.name}.`)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-outline"

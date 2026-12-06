@@ -5,7 +5,7 @@ import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
-import { whatsappLink } from '@/lib/contact'
+import { getSite, pageHeader, waLink } from '@/lib/site'
 import { COACHES } from '@/lib/team'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
@@ -21,23 +21,51 @@ const philosophy = [
   { title: 'Adventure integration', text: 'Training that prepares you for real-world challenges and outdoor activities.' },
 ]
 
-const values = [
+const VALUES = [
   { title: 'Expert training', text: 'Professional guidance from certified fitness experts.' },
   { title: 'Energy & fun', text: 'High-energy workouts that make fitness enjoyable.' },
   { title: 'Adventure spirit', text: 'Every workout is a step toward your next adventure.' },
 ]
 
-export default function About() {
+export const dynamic = 'force-dynamic'
+
+const DEFAULT_STORY =
+  'Source of Adventure exists to get people outside. We run guided group adventures, private trips and outdoor activities across Kenya, backed by certified coaches who train you for the trail.'
+
+/** Copy, team and values can be edited in Admin → Settings; until they are, the defaults below are shown. */
+export default async function About() {
+  const site = await getSite()
+  const about = site.settings.about ?? {}
+  const header = pageHeader(site, 'about', {
+    eyebrow: 'About us',
+    title: 'Built for',
+    highlight: 'adventure',
+    subtitle: 'Guided adventures across Kenya, led by certified coaches and outdoor experts.',
+    imageUrl: about.imageUrl || '/all.jpeg',
+  })
+  const story = (about.story || DEFAULT_STORY).split(/\n{2,}/)
+  const coaches = site.settings.team?.length
+    ? site.settings.team.map((m) => ({
+        name: m.name,
+        first: m.name.split(' ')[0],
+        role: m.role,
+        description: m.bio,
+        expertise: m.expertise ?? [],
+        image: m.imageUrl || '/logo.png',
+      }))
+    : COACHES
+  const values = site.settings.values?.length ? site.settings.values : VALUES
+
   return (
     <>
       <Navigation />
       <main id="main">
         <PageHeader
-          eyebrow="About us"
-          title="Built for"
-          highlight="adventure"
-          subtitle="Guided adventures across Kenya, led by certified coaches and outdoor experts."
-          image="/all.jpeg"
+          eyebrow={header.eyebrow}
+          title={header.title}
+          highlight={header.highlight}
+          subtitle={header.subtitle}
+          image={header.imageUrl}
           focus="center 38%"
         />
 
@@ -49,10 +77,9 @@ export default function About() {
               <h2 className="reveal headline headline-md mt-5 text-stone-900">
                 Not a chore. <span className="text-accent-500">An adventure.</span>
               </h2>
-              <p className="reveal lede mt-7">
-                Source of Adventure exists to get people outside. We run guided group adventures, private trips and
-                outdoor activities across Kenya, backed by certified coaches who train you for the trail.
-              </p>
+              {story.map((para, i) => (
+                <p key={i} className={`reveal lede ${i === 0 ? 'mt-7' : 'mt-4'}`}>{para}</p>
+              ))}
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
               <article className="reveal reveal-delay-1 card p-8 md:p-10">
@@ -61,8 +88,8 @@ export default function About() {
                 </span>
                 <h3 className="mt-8 text-xl font-display font-semibold uppercase text-stone-900">Our mission</h3>
                 <p className="mt-4 leading-relaxed text-stone-500">
-                  To inspire individuals to transform their fitness journey into an adventure, combining expert training
-                  with exciting physical challenges that build strength, confidence, and vitality.
+                  {about.mission ||
+                    'To inspire individuals to transform their fitness journey into an adventure, combining expert training with exciting physical challenges that build strength, confidence, and vitality.'}
                 </p>
               </article>
               <article className="reveal reveal-delay-2 card bg-stone-950 p-8 text-white md:p-10 sm:translate-y-10">
@@ -71,8 +98,8 @@ export default function About() {
                 </span>
                 <h3 className="mt-8 text-xl font-display font-semibold uppercase">Our vision</h3>
                 <p className="mt-4 leading-relaxed text-white/65">
-                  Creating a world where fitness is not a chore but an adventure, where every workout brings joy and
-                  every achievement builds a stronger, healthier community.
+                  {about.vision ||
+                    'Creating a world where fitness is not a chore but an adventure, where every workout brings joy and every achievement builds a stronger, healthier community.'}
                 </p>
               </article>
             </div>
@@ -88,14 +115,15 @@ export default function About() {
               intro="Certified professionals with experience in fitness training, wellness coaching and adventure sports, here to guide every step."
             />
             <div className="grid gap-8 md:grid-cols-3">
-              {COACHES.map((c, i) => (
-                <article key={c.name} className={`reveal reveal-delay-${i + 1} group flex flex-col`}>
+              {coaches.map((c, i) => (
+                <article key={c.name} className={`reveal reveal-delay-${(i % 3) + 1} group flex flex-col`}>
                   <div className="reveal-clip relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-200">
                     <Image
                       src={c.image}
                       alt={c.name}
                       fill
                       sizes="(min-width: 768px) 33vw, 100vw"
+                      unoptimized={/^https?:/.test(c.image) && !c.image.startsWith('https://images.unsplash.com/')}
                       className="zoom-img object-cover object-top"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/10 to-transparent" aria-hidden />
@@ -111,7 +139,7 @@ export default function About() {
                     ))}
                   </ul>
                   <a
-                    href={whatsappLink(`Hi Source of Adventure! I'd like to train with ${c.first}.`)}
+                    href={waLink(site, `Hi ${site.name}! I'd like to train with ${c.first}.`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-outline mt-7 w-full"
@@ -151,7 +179,7 @@ export default function About() {
             <SectionHeading align="center" eyebrow="What we stand for" title={<>Our core <span className="text-accent-500">values</span></>} />
             <div className="grid gap-5 md:grid-cols-3">
               {values.map((v, i) => (
-                <article key={v.title} className={`reveal reveal-delay-${i + 1} card border-t-4 border-t-accent-500 p-8 text-center md:p-10`}>
+                <article key={v.title} className={`reveal reveal-delay-${(i % 3) + 1} card border-t-4 border-t-accent-500 p-8 text-center md:p-10`}>
                   <h3 className="text-xl font-display font-semibold uppercase text-stone-900">{v.title}</h3>
                   <p className="mt-3 leading-relaxed text-stone-500">{v.text}</p>
                 </article>

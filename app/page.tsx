@@ -7,7 +7,10 @@ import SectionHeading from '@/components/ui/SectionHeading'
 import CountUp from '@/components/ui/CountUp'
 import HomeHero from '@/components/home/HomeHero'
 import UpcomingSection from '@/components/home/UpcomingSection'
-import { ADVENTURE_TYPES, PHOTOS, SERVICES } from '@/lib/site'
+import PromoBanners from '@/components/home/PromoBanners'
+import Testimonials from '@/components/home/Testimonials'
+import { api, safe } from '@/lib/api'
+import { ADVENTURE_TYPES, getSite, PHOTOS, SERVICES } from '@/lib/site'
 import { COACHES } from '@/lib/team'
 import { ACTIVITIES } from '@/lib/activities'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
@@ -26,10 +29,11 @@ const stats = [
   { value: COACHES.length, label: 'Expert coaches' },
 ]
 
-const steps = [
-  { icon: Mountain, title: 'Pick an adventure', text: 'Browse upcoming trips, or check the calendar by date.' },
-  { icon: CalendarCheck, title: 'Add your details', text: 'Name, phone and group size. No account to create.' },
-  { icon: WhatsAppIcon, title: 'Confirm on WhatsApp', text: 'Tap Send and we confirm your spot and payment.' },
+const STEP_ICONS = [Mountain, CalendarCheck, WhatsAppIcon]
+const DEFAULT_STEPS = [
+  { title: 'Pick an adventure', text: 'Browse upcoming trips, or check the calendar by date.' },
+  { title: 'Add your details', text: 'Name, phone and group size. No account to create.' },
+  { title: 'Confirm on WhatsApp', text: 'Tap Send and we confirm your spot and payment.' },
 ]
 
 const moments = [
@@ -43,12 +47,19 @@ const moments = [
   { src: PHOTOS.camping, alt: 'Camping under the sky' },
 ]
 
-export default function Home() {
+export const dynamic = 'force-dynamic'
+
+export default async function Home() {
+  // Promo banners, testimonials and the booking steps are managed in the admin; each section hides when empty.
+  const [site, banners, testimonials] = await Promise.all([getSite(), safe(api.banners('home'), []), safe(api.testimonials(), [])])
+  const steps = (site.settings.steps?.length ? site.settings.steps : DEFAULT_STEPS).map((s, i) => ({ ...s, icon: STEP_ICONS[i % STEP_ICONS.length] }))
+
   return (
     <>
       <Navigation />
       <main id="main">
         <HomeHero />
+        <PromoBanners banners={banners} />
 
         {/* Choose your adventure */}
         <section className="section !pb-0 bg-stone-950 text-white">
@@ -199,10 +210,10 @@ export default function Home() {
                 Booked in three taps. <span className="headline-muted">Paid once confirmed.</span>
               </h2>
             </div>
-            <ol className="relative grid gap-8 sm:grid-cols-3 lg:col-span-8">
+            <ol className={`relative grid gap-8 lg:col-span-8 ${steps.length === 2 ? 'sm:grid-cols-2' : steps.length >= 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3'}`}>
               <span className="absolute left-6 right-6 top-6 hidden h-px bg-stone-300 sm:block" aria-hidden />
               {steps.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className={`reveal reveal-delay-${i + 1} relative`}>
+                <li key={title} className={`reveal reveal-delay-${(i % 3) + 1} relative`}>
                   <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-stone-950 text-white ring-8 ring-[var(--paper)]">
                     <Icon className="h-5 w-5" />
                     <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent-500 text-xs font-bold">
@@ -216,6 +227,8 @@ export default function Home() {
             </ol>
           </div>
         </section>
+
+        <Testimonials items={testimonials} />
 
         {/* Moments */}
         <section className="overflow-hidden border-t border-stone-200 bg-white py-20 md:py-28">

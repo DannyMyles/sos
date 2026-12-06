@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { ArrowRight, CheckCircle, Loader2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { api, formatKES, type OrderResult } from '@/lib/api'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
-import { whatsappLink } from '@/lib/contact'
+import { useSite } from '@/components/site/SiteProvider'
+import { waLink } from '@/lib/site'
 import {
   PHONE_REGEX,
   cancelWhatsAppTab,
@@ -23,6 +24,7 @@ import ProductImage from './ProductImage'
  * delivery and payment with the customer.
  */
 export default function CartView() {
+  const site = useSite()
   const { lines, hydrated, setQuantity, remove, clear } = useCart()
   const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', notes: '' })
   const [busy, setBusy] = useState(false)
@@ -58,7 +60,7 @@ export default function CartView() {
       saveContactDetails({ name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), address: form.address.trim() })
       const url =
         result.whatsapp?.url ??
-        whatsappLink(`Hi Source of Adventure! I just placed order ${result.order.orderNumber} (${formatKES(result.order.total)}).`)
+        waLink(site, `Hi ${site.name}! I just placed order ${result.order.orderNumber} (${formatKES(result.order.total)}).`)
       const opened = sendToWhatsApp(tab, url)
       clear()
       setDone({ result, opened, url })

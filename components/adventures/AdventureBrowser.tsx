@@ -9,17 +9,18 @@ import NoEventsFallback from './NoEventsFallback'
 import BookingModal from '@/components/booking/BookingModal'
 
 // One request per page view: every component that needs the list (hero,
-// featured card, grid, calendar) shares the same in-flight promise.
-let cache: { at: number; promise: Promise<Adventure[]> } | null = null
-function fetchAdventures(force = false) {
-  if (force || !cache || Date.now() - cache.at > 30_000) {
-    const entry = { at: Date.now(), promise: api.adventures({ upcoming: true }) }
-    entry.promise.catch(() => {
-      if (cache === entry) cache = null
-    })
-    cache = entry
-  }
-  return cache.promise
+// featured card, grid, calendar) shares the same in-flight promise per kind.
+type Kind = 'adventure' | 'event' | undefined
+const cache = new Map<Kind, { at: number; promise: Promise<Adventure[]> }>()
+function fetchAdventures(kind: Kind, force = false) {
+  const hit = cache.get(kind)
+  if (!force && hit && Date.now() - hit.at <= 30_000) return hit.promise
+  const entry = { at: Date.now(), promise: api.adventures({ upcoming: true, kind }) }
+  entry.promise.catch(() => {
+    if (cache.get(kind) === entry) cache.delete(kind)
+  })
+  cache.set(kind, entry)
+  return entry.promise
 }
 
 interface AdventuresState {
@@ -28,19 +29,19 @@ interface AdventuresState {
   error: string
 }
 
-/** Loads upcoming adventures from the shared API (this app's data only). */
-export function useAdventures() {
+/** Loads upcoming adventures and/or events from the shared API (this app's data only); both when `kind` is omitted. */
+export function useAdventures(kind?: 'adventure' | 'event') {
   const [state, setState] = useState<AdventuresState>({ adventures: [], loading: true, error: '' })
 
   const run = useCallback((force: boolean) => {
     let live = true
-    fetchAdventures(force)
+    fetchAdventures(kind, force)
       .then((adventures) => live && setState({ adventures, loading: false, error: '' }))
       .catch((e) => live && setState((s) => ({ ...s, loading: false, error: e instanceof Error ? e.message : 'Could not load adventures.' })))
     return () => {
       live = false
     }
-  }, [])
+  }, [kind])
 
   useEffect(() => run(false), [run])
 
@@ -78,10 +79,12 @@ interface AdventureBrowserProps {
   fallbackPrivateTrip?: boolean
   /** Category to start filtered on (e.g. from /adventures?type=Trekking). */
   initialCategory?: string
+  /** Trips (default) or events (Admin → Adventures & events → Type). */
+  kind?: 'adventure' | 'event'
 }
 
-export default function AdventureBrowser({ filters = false, limit, featured = false, fallbackPrivateTrip = true, initialCategory }: AdventureBrowserProps) {
-  const { adventures, loading, error, reload } = useAdventures()
+export default function AdventureBrowser({ filters = false, limit, featured = false, fallbackPrivateTrip = true, initialCategory, kind = 'adventure' }: AdventureBrowserProps) {
+  const { adventures, loading, error, reload } = useAdventures(kind)
   const [category, setCategory] = useState(initialCategory || 'All')
   const [difficulty, setDifficulty] = useState('Any level')
   const [booking, setBooking] = useState<Adventure | null>(null)
@@ -145,7 +148,7 @@ export default function AdventureBrowser({ filters = false, limit, featured = fa
           </button>
         </div>
       ) : adventures.length === 0 ? (
-        <NoEventsFallback privateTrip={fallbackPrivateTrip} />
+        <NoEventsFallback privateTrip={fallbackPrivateTrip} kind={kind} />
       ) : filtered.length === 0 ? (
         <div className="card mx-auto max-w-lg p-10 text-center">
           <Compass className="mx-auto mb-4 h-10 w-10 text-accent-500" />

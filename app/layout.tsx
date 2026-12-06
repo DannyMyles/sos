@@ -4,36 +4,42 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import CookieNotice from '@/components/ui/CookieNotice'
 import RevealObserver from '@/components/ui/RevealObserver'
 import { SITE_URL } from '@/lib/siteUrl'
+import { SiteProvider } from '@/components/site/SiteProvider'
+import { getSite } from '@/lib/site'
 
-const description =
-  'Guided river rafting, rock climbing, cycling and safaris across Kenya. Pick an adventure and book your spot on WhatsApp in under a minute.'
+const DEFAULT_DESCRIPTION =
+  'Guided group trips to Kenya’s mountains, rivers and parks. Choose a date, save your spot in a minute and we confirm on WhatsApp.'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'Source of Adventure | Guided Adventures in Kenya',
-    template: '%s | Source of Adventure',
-  },
-  description,
-  applicationName: 'Source of Adventure',
-  keywords: ['adventures Kenya', 'hiking Nairobi', 'Mt. Kenya trekking', 'Sagana rafting', 'rock climbing Hell’s Gate', 'group trips Kenya', 'outdoor fitness', 'Source of Adventure'],
-  icons: { icon: '/logo.png', apple: '/logo.png' },
-  openGraph: {
-    type: 'website',
-    locale: 'en_KE',
-    siteName: 'Source of Adventure',
-    title: 'Source of Adventure | Guided Adventures in Kenya',
+/** Name, tagline and description come from Admin → Settings, with these defaults. */
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite()
+  const title = `${site.name} | Guided Adventures in Kenya`
+  const description = site.settings.seo?.description || DEFAULT_DESCRIPTION
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: title, template: `%s | ${site.name}` },
     description,
-    images: [{ url: '/all.jpeg', width: 1202, height: 1600, alt: 'The Source of Adventure crew' }],
-  },
-  twitter: { card: 'summary_large_image' },
+    applicationName: site.name,
+    keywords: ['adventures Kenya', 'hiking Nairobi', 'Mt. Kenya trekking', 'Sagana rafting', 'rock climbing Hell’s Gate', 'group trips Kenya', 'outdoor fitness', site.name],
+    icons: { icon: '/logo.png', apple: '/logo.png' },
+    openGraph: {
+      type: 'website',
+      locale: 'en_KE',
+      siteName: site.name,
+      title,
+      description,
+      images: [{ url: '/all.jpeg', width: 1202, height: 1600, alt: `The ${site.name} crew` }],
+    },
+    twitter: { card: 'summary_large_image' },
+  }
 }
 
 export const viewport: Viewport = {
   themeColor: '#0c0a09',
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const site = await getSite()
   return (
     <html lang="en" className="font-sans" suppressHydrationWarning>
       <head>
@@ -41,9 +47,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body className="min-h-screen bg-[var(--paper)] text-stone-900">
-        {children}
-        <WhatsAppButton />
-        <CookieNotice />
+        <SiteProvider site={site}>
+          {children}
+          <WhatsAppButton />
+          <CookieNotice />
+        </SiteProvider>
         <RevealObserver />
       </body>
     </html>

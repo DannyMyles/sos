@@ -5,14 +5,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, Mail, MapPin, Menu, Phone, ShoppingBag, X } from 'lucide-react'
-import { EMAIL, LOCATION, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from '@/lib/contact'
-import { NAV_LINKS } from '@/lib/site'
+import { NAV_LINKS, telHref, waLink } from '@/lib/site'
+import { useSite } from '@/components/site/SiteProvider'
 import { cartCount, useCart } from '@/lib/cart'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 // The desktop bar keeps only the main destinations; Home is the logo, and
-// Calendar/Activities/Gallery stay reachable from the home page, the phone menu and the footer.
-const PRIMARY = ['/adventures', '/destinations', '/aerobics', '/shop', '/about', '/contact']
+// Calendar/Activities/Gallery/About stay reachable from the home page, the phone menu and the footer.
+const PRIMARY = ['/adventures', '/events', '/destinations', '/aerobics', '/corporate', '/shop', '/contact']
 const primaryLinks = NAV_LINKS.filter((l) => PRIMARY.includes(l.path))
 
 /**
@@ -20,6 +20,7 @@ const primaryLinks = NAV_LINKS.filter((l) => PRIMARY.includes(l.path))
  * Below lg the links move into a full-screen menu that lists every page.
  */
 export default function Navigation() {
+  const site = useSite()
   const pathname = usePathname()
   const items = useCart((s) => (s.hydrated ? cartCount(s.lines) : 0))
   const [open, setOpen] = useState(false)
@@ -51,8 +52,8 @@ export default function Navigation() {
 
   const isActive = (path: string) => (path === '/' ? pathname === '/' : pathname.startsWith(path))
   // Transparent over each page's photo hero; solid white once scrolled, with the menu open,
-  // or on pages that open without a photo (product pages and the cart).
-  const noHero = pathname.startsWith('/shop/') || pathname === '/cart'
+  // or on pages that open without a photo (product pages, the cart and the sitemap).
+  const noHero = pathname.startsWith('/shop/') || pathname === '/cart' || pathname === '/site-map'
   const solid = scrolled || open || noHero
 
   return (
@@ -71,10 +72,10 @@ export default function Navigation() {
         }`}
       >
         <div className="shell-wide flex h-[var(--header-h)] items-center justify-between gap-3 sm:gap-6">
-          <Link href="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-3" aria-label="Source of Adventure home">
+          <Link href="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-3" aria-label={`${site.name} home`}>
             <Image src="/logo.png" alt="" width={64} height={64} priority className="h-10 w-10 shrink-0 min-[380px]:h-12 min-[380px]:w-12 sm:h-14 sm:w-14" />
             <span className="leading-none">
-              <span className={`block whitespace-nowrap font-display text-base font-semibold uppercase tracking-wide transition-colors min-[380px]:text-lg sm:text-xl ${solid ? 'text-stone-900' : 'text-white'}`}>Source of Adventure</span>
+              <span className={`block whitespace-nowrap font-display text-base font-semibold uppercase tracking-wide transition-colors min-[380px]:text-lg sm:text-xl ${solid ? 'text-stone-900' : 'text-white'}`}>{site.name}</span>
               <span className={`mt-1 block whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.18em] min-[380px]:text-[13px] min-[380px]:tracking-[0.24em] ${solid ? 'text-accent-600' : 'text-accent-400'}`}>Fun &amp; Fitness</span>
             </span>
           </Link>
@@ -180,7 +181,7 @@ export default function Navigation() {
               Book an adventure
             </Link>
             <a
-              href={whatsappLink('Hi Source of Adventure! I have a question.')}
+              href={waLink(site, `Hi ${site.name}! I have a question.`)}
               target="_blank"
               rel="noopener noreferrer"
               tabIndex={open ? 0 : -1}
@@ -191,15 +192,21 @@ export default function Navigation() {
           </div>
 
           <div className="mt-auto space-y-3 pt-10 text-sm text-stone-500">
-            <a href={`tel:${PHONE_TEL}`} tabIndex={open ? 0 : -1} className="flex items-center gap-3 hover:text-stone-900">
-              <Phone className="h-4 w-4 text-accent-500" /> {PHONE_DISPLAY}
-            </a>
-            <a href={`mailto:${EMAIL}`} tabIndex={open ? 0 : -1} className="flex items-center gap-3 hover:text-stone-900">
-              <Mail className="h-4 w-4 text-accent-500" /> {EMAIL}
-            </a>
-            <p className="flex items-center gap-3">
-              <MapPin className="h-4 w-4 text-accent-500" /> {LOCATION}
-            </p>
+            {site.contactPhone && (
+              <a href={telHref(site.contactPhone)} tabIndex={open ? 0 : -1} className="flex items-center gap-3 hover:text-stone-900">
+                <Phone className="h-4 w-4 text-accent-500" /> {site.contactPhone}
+              </a>
+            )}
+            {site.contactEmail && (
+              <a href={`mailto:${site.contactEmail}`} tabIndex={open ? 0 : -1} className="flex items-center gap-3 hover:text-stone-900">
+                <Mail className="h-4 w-4 text-accent-500" /> {site.contactEmail}
+              </a>
+            )}
+            {site.location && (
+              <p className="flex items-center gap-3">
+                <MapPin className="h-4 w-4 text-accent-500" /> {site.location}
+              </p>
+            )}
           </div>
         </div>
       </div>
