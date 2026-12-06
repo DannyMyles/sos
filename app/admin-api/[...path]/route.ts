@@ -6,7 +6,9 @@ import { adminToken, backend } from '@/lib/adminSession'
  * session's backend token attached server-side. Only the endpoints the admin
  * screens need are forwarded.
  */
-const ALLOWED = /^events(\/[A-Za-z0-9_-]+)*$/
+const ALLOWED = /^(events|trainings|products|categories|orders)(\/[A-Za-z0-9_-]+)*$/
+// The shop endpoints live under /api/… on the backend; everything else under /api/v1/….
+const SHOP = /^(products|categories|orders)(\/|$)/
 
 async function forward(req: NextRequest, path: string[]) {
   const token = await adminToken()
@@ -16,7 +18,7 @@ async function forward(req: NextRequest, path: string[]) {
 
   const hasBody = !['GET', 'HEAD', 'DELETE'].includes(req.method)
   const isMultipart = (req.headers.get('content-type') || '').startsWith('multipart/form-data')
-  const res = await backend(`/api/v1/${joined}${req.nextUrl.search}`, {
+  const res = await backend(`${SHOP.test(joined) ? '/api' : '/api/v1'}/${joined}${req.nextUrl.search}`, {
     method: req.method,
     token,
     headers: hasBody && !isMultipart ? { 'content-type': 'application/json' } : undefined,

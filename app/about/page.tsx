@@ -1,254 +1,165 @@
-// app/about/page.tsx
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import { Compass, Eye } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
+import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
-import { Dumbbell, Heart, Activity, MessageCircle } from 'lucide-react'
 import { whatsappLink } from '@/lib/contact'
-import Image from 'next/image'
+import { COACHES } from '@/lib/team'
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
+
+export const metadata: Metadata = {
+  title: 'About Us',
+  description:
+    'Meet Source of Adventure: certified coaches Mark Sila, Teddy Mist and Edu Shark, turning fitness into an adventure across Kenya.',
+}
+
+const philosophy = [
+  { title: 'Personalized approach', text: 'Custom programs tailored to your fitness level and adventure goals.' },
+  { title: 'High-energy sessions', text: 'Dynamic aerobics and cardio that keep workouts exciting and effective.' },
+  { title: 'Adventure integration', text: 'Training that prepares you for real-world challenges and outdoor activities.' },
+]
+
+const values = [
+  { title: 'Expert training', text: 'Professional guidance from certified fitness experts.' },
+  { title: 'Energy & fun', text: 'High-energy workouts that make fitness enjoyable.' },
+  { title: 'Adventure spirit', text: 'Every workout is a step toward your next adventure.' },
+]
 
 export default function About() {
-  const teamMembers = [
-    {
-      name: 'Mark Sila',
-      role: 'Certified Personal Trainer',
-      description: 'With over 6 years in fitness education, Mark specializes in high-energy aerobics and personalized training programs. His dynamic approach transforms fitness routines into exhilarating experiences that build strength, endurance, and confidence.',
-      expertise: ['Personal Training', 'Aerobics Instruction', 'Cardio Conditioning', 'Fitness Programming'],
-      image: '/mark.jpeg',
-      icon: <Dumbbell className="w-6 h-6" />
-    },
-    {
-      name: 'Teddy Mist',
-      role: 'Fitness & Wellness Coach',
-      description: 'Certified personal trainer and yoga instructor specializing in adventure fitness. Teddy designs programs that prepare both body and mind for outdoor challenges.',
-      expertise: ['Fitness Training', 'Yoga & Mobility', 'Nutrition Planning', 'Mindfulness'],
-      image: '/teddy.jpeg',
-      icon: <Heart className="w-6 h-6" />
-    },
-    {
-      name: 'Edu Shark',
-      role: 'Water Sports & Survival Expert',
-      description: 'Navy veteran and professional dive instructor with expertise in all things aquatic. Edu Shark ensures safety while maximizing fun on water adventures.',
-      expertise: ['Scuba Diving', 'Survival Training', 'Marine Conservation', 'Water Safety'],
-      image: '/edu.jpeg',
-      icon: <Activity className="w-6 h-6" />
-    }
-  ]
-
   return (
     <>
       <Navigation />
-      
-      <main className="min-h-screen">
-        {/* Hero Section */}
-        <PageHeader eyebrow="About us" title="Fitness, but make it an" highlight="adventure" subtitle="Where passion for the outdoors meets excellence in fitness training." image="/all.jpeg" focus="center 35%" />
+      <main id="main">
+        <PageHeader
+          eyebrow="About us"
+          title="Built for"
+          highlight="adventure"
+          subtitle="Guided adventures across Kenya, led by certified coaches and outdoor experts."
+          image="/all.jpeg"
+          focus="center 38%"
+        />
 
-        {/* Mission & Vision */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 gap-12">
-              <div className="adventure-card adventure-card-accent">
-                <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mb-6">
-                  <svg className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-gray-900">Our Mission</h3>
-                <p className="text-gray-600">
-                  To inspire individuals to transform their fitness journey into an adventure, combining 
-                  expert training with exciting physical challenges that build strength, confidence, and vitality.
+        {/* Mission & vision */}
+        <section className="section bg-[var(--paper)]">
+          <div className="shell grid gap-14 lg:grid-cols-12 lg:gap-20">
+            <div className="lg:col-span-5">
+              <p className="reveal eyebrow">Our story</p>
+              <h2 className="reveal headline headline-md mt-5 text-stone-900">
+                Not a chore. <span className="text-accent-500">An adventure.</span>
+              </h2>
+              <p className="reveal lede mt-7">
+                Source of Adventure exists to get people outside. We run guided group adventures, private trips and
+                outdoor activities across Kenya, backed by certified coaches who train you for the trail.
+              </p>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+              <article className="reveal reveal-delay-1 card p-8 md:p-10">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md bg-accent-500 text-white">
+                  <Compass className="h-5 w-5" />
+                </span>
+                <h3 className="mt-8 text-xl font-display font-semibold uppercase text-stone-900">Our mission</h3>
+                <p className="mt-4 leading-relaxed text-stone-500">
+                  To inspire individuals to transform their fitness journey into an adventure, combining expert training
+                  with exciting physical challenges that build strength, confidence, and vitality.
                 </p>
-              </div>
-
-              <div className="adventure-card adventure-card-accent">
-                <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mb-6">
-                  <svg className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-gray-900">Our Vision</h3>
-                <p className="text-gray-600">
-                  Creating a world where fitness is not a chore but an adventure, where every workout 
-                  brings joy and every achievement builds a stronger, healthier community.
+              </article>
+              <article className="reveal reveal-delay-2 card bg-stone-950 p-8 text-white md:p-10 sm:translate-y-10">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md bg-white text-stone-950">
+                  <Eye className="h-5 w-5" />
+                </span>
+                <h3 className="mt-8 text-xl font-display font-semibold uppercase">Our vision</h3>
+                <p className="mt-4 leading-relaxed text-white/65">
+                  Creating a world where fitness is not a chore but an adventure, where every workout brings joy and
+                  every achievement builds a stronger, healthier community.
                 </p>
-              </div>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* Meet Our Team */}
-        <section className="py-20 bg-gradient-to-b from-white to-blue-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold mb-4">Meet Our Expert Team</h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Our certified professionals bring years of combined experience in fitness training, 
-                wellness coaching, and adventure sports to guide your journey.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {teamMembers.map((member) => (
-                <div key={member.name} className="adventure-card group flex flex-col hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 bg-white">
-                  {/* Team Member Header with Image - FIXED */}
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-t-2xl">
+        {/* Team */}
+        <section id="team" className="section border-t border-stone-200 bg-white">
+          <div className="shell">
+            <SectionHeading
+              eyebrow="The crew"
+              title={<>Meet your <span className="text-accent-500">coaches</span></>}
+              intro="Certified professionals with experience in fitness training, wellness coaching and adventure sports, here to guide every step."
+            />
+            <div className="grid gap-8 md:grid-cols-3">
+              {COACHES.map((c, i) => (
+                <article key={c.name} className={`reveal reveal-delay-${i + 1} group flex flex-col`}>
+                  <div className="reveal-clip relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-200">
                     <Image
-                      src={member.image}
-                      alt={member.name}
+                      src={c.image}
+                      alt={c.name}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover object-top" // Changed to show faces at top
-                      priority={member.name === 'Mark Sila'}
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="zoom-img object-cover object-top"
                     />
-                    
-                    {/* LIGHT Overlay at bottom only for text readability */}
-                    <div className={`absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t ${
-                      member.name === 'Mark Sila' 
-                        ? 'from-accent-900/40 to-transparent' 
-                        : member.name === 'Teddy Mist'
-                        ? 'from-green-900/40 to-transparent'
-                        : 'from-blue-900/40 to-transparent'
-                    }`} />
-                    
-                    {/* Icon Badge - MOVED to bottom left */}
-                    <div className={`absolute bottom-4 left-4 w-12 h-12 rounded-full ${
-                      member.name === 'Mark Sila' 
-                        ? 'bg-accent-500 text-white' 
-                        : member.name === 'Teddy Mist'
-                        ? 'bg-green-500 text-white'
-                        : 'bg-blue-500 text-white'
-                    } flex items-center justify-center shadow-lg z-20`}>
-                      {member.icon}
-                    </div>
-                    
-                    {/* Name Display - WHITE TEXT for contrast */}
-                    <div className="absolute bottom-4 left-20 z-20">
-                      <h3 className="text-xl font-bold text-white drop-shadow-lg">{member.name.split(' ')[0]}</h3>
-                      <p className="text-white/90 font-medium">{member.name.split(' ')[1]}</p>
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/10 to-transparent" aria-hidden />
+                    <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                      <p className="text-sm font-display font-medium tracking-[0.02em] text-accent-400">{c.role}</p>
+                      <h3 className="display mt-2 text-3xl">{c.name}</h3>
                     </div>
                   </div>
-
-                  {/* Team Member Details */}
-                  <div className="flex flex-1 flex-col p-6">
-                    {/* Role Title */}
-                    <p className="text-sm font-semibold uppercase tracking-wider text-accent-600 mb-4">
-                      PERSONAL TRAINER
-                    </p>
-                    
-                    <p className="text-gray-600 mb-6 leading-relaxed">{member.description}</p>
-
-                    {/* Expertise Tags */}
-                    <div className="mb-6">
-                      <h4 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Specializations</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {member.expertise.map((skill) => (
-                          <span
-                            key={skill}
-                            className={`px-3 py-1.5 rounded-full text-sm font-medium ${
-                              member.name === 'Mark Sila'
-                                ? 'bg-accent-100 text-accent-800'
-                                : member.name === 'Teddy Mist'
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-blue-100 text-blue-800'
-                            }`}
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <a
-                      href={whatsappLink(`Hi Source of Adventure! I'd like to train with ${member.name.split(' ')[0]}.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1ebe5b]"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      Train with {member.name.split(' ')[0]}
-                    </a>
-                  </div>
-                </div>
+                  <p className="mt-6 flex-1 leading-relaxed text-stone-600">{c.description}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${c.first}'s specializations`}>
+                    {c.expertise.map((skill) => (
+                      <li key={skill} className="chip bg-stone-100 text-stone-700">{skill}</li>
+                    ))}
+                  </ul>
+                  <a
+                    href={whatsappLink(`Hi Source of Adventure! I'd like to train with ${c.first}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline mt-7 w-full"
+                  >
+                    <WhatsAppIcon /> Train with {c.first}
+                  </a>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Training Philosophy Section */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-4xl font-bold mb-6">Our Training Philosophy</h2>
-              <p className="text-xl text-gray-600 mb-12">
-                Led by Mark Sila's expertise, we believe fitness should be an adventure, not a routine.
-              </p>
-              
-              <div className="grid md:grid-cols-3 gap-8">
-                {[
-                  {
-                    title: 'Personalized Approach',
-                    description: 'Custom programs tailored to your fitness level and adventure goals',
-                    icon: '🎯'
-                  },
-                  {
-                    title: 'High-Energy Sessions',
-                    description: 'Dynamic aerobics and cardio that keep workouts exciting and effective',
-                    icon: '⚡'
-                  },
-                  {
-                    title: 'Adventure Integration',
-                    description: 'Training that prepares you for real-world challenges and outdoor activities',
-                    icon: '🏞️'
-                  }
-                ].map((principle, index) => (
-                  <div key={index} className="text-center p-6">
-                    <div className="text-5xl mb-4">{principle.icon}</div>
-                    <h3 className="text-xl font-bold mb-3 text-gray-900">{principle.title}</h3>
-                    <p className="text-gray-600">{principle.description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+        {/* Philosophy */}
+        <section className="grain section bg-stone-950 text-white">
+          <div className="shell">
+            <SectionHeading
+              dark
+              eyebrow="Training philosophy"
+              title={<>Fitness should be an <span className="text-accent-500">adventure</span>, not a routine</>}
+              intro="Led by Mark Sila's expertise, every program we run follows three ideas."
+            />
+            <ol className="grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:grid-cols-3">
+              {philosophy.map((p, i) => (
+                <li key={p.title} className={`reveal reveal-delay-${i + 1} bg-stone-950 p-8 md:p-10`}>
+                  <span className="display text-5xl text-accent-500">0{i + 1}</span>
+                  <h3 className="mt-6 text-lg font-display font-semibold uppercase">{p.title}</h3>
+                  <p className="mt-3 leading-relaxed text-white/60">{p.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
         {/* Values */}
-        <section className="py-20 bg-gradient-to-b from-blue-50 to-white">
-          <div className="container mx-auto px-4">
-            <h2 className="text-4xl font-bold text-center mb-12">Our Core Values</h2>
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { 
-                  title: 'Expert Training', 
-                  desc: 'Professional guidance from certified fitness experts', 
-                  icon: '👨‍🏫',
-                  color: 'from-accent-500 to-accent-600'
-                },
-                { 
-                  title: 'Energy & Fun', 
-                  desc: 'High-energy workouts that make fitness enjoyable', 
-                  icon: '💃',
-                  color: 'from-orange-500 to-amber-500'
-                },
-                { 
-                  title: 'Adventure Spirit', 
-                  desc: 'Every workout is a step toward your next adventure', 
-                  icon: '🧗',
-                  color: 'from-green-500 to-emerald-500'
-                },
-              ].map((value) => (
-                <div key={value.title} className="text-center p-8 bg-white rounded-2xl shadow-xl">
-                  <div className={`inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r ${value.color} mb-6`}>
-                    <span className="text-3xl">{value.icon}</span>
-                  </div>
-                  <h3 className="text-2xl font-bold mb-3 text-gray-900">{value.title}</h3>
-                  <p className="text-gray-600">{value.desc}</p>
-                </div>
+        <section className="section bg-[var(--paper)]">
+          <div className="shell">
+            <SectionHeading align="center" eyebrow="What we stand for" title={<>Our core <span className="text-accent-500">values</span></>} />
+            <div className="grid gap-5 md:grid-cols-3">
+              {values.map((v, i) => (
+                <article key={v.title} className={`reveal reveal-delay-${i + 1} card border-t-4 border-t-accent-500 p-8 text-center md:p-10`}>
+                  <h3 className="text-xl font-display font-semibold uppercase text-stone-900">{v.title}</h3>
+                  <p className="mt-3 leading-relaxed text-stone-500">{v.text}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
       </main>
-
       <Footer />
     </>
   )

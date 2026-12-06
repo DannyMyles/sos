@@ -1,141 +1,98 @@
-// app/activities/page.tsx
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight, Clock, Users } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
-import Link from 'next/link'
+import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
 import { whatsappLink } from '@/lib/contact'
+import { PHOTOS } from '@/lib/site'
+import { ACTIVITIES as activities } from '@/lib/activities'
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
-
-const activities = [
-  {
-    id: 1,
-    title: 'Guided Nature Walks',
-    category: 'Leisure',
-    description: 'Gentle walks with naturalist guides exploring local flora and fauna',
-    duration: '2-3 hours',
-    groupSize: 'Small groups',
-    image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 2,
-    title: 'Rock Climbing',
-    category: 'Adventure',
-    description: 'Beginner to advanced climbing on natural rock formations',
-    duration: 'Half/Full day',
-    groupSize: '4-8 people',
-    image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 3,
-    title: 'Kayaking',
-    category: 'Water Sports',
-    description: 'Explore lakes, rivers, and coastal waters',
-    duration: '3-4 hours',
-    groupSize: '2-12 people',
-    image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 4,
-    title: 'Mountain Biking',
-    category: 'Cycling',
-    description: 'Trail riding through forests and mountains',
-    duration: '2-6 hours',
-    groupSize: '2-10 people',
-    image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 5,
-    title: 'Wildlife Photography',
-    category: 'Educational',
-    description: 'Learn photography while observing wildlife in natural habitats',
-    duration: '3-4 hours',
-    groupSize: '4-8 people',
-    image: 'https://images.unsplash.com/photo-1520095972714-909e91b038e5?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 6,
-    title: 'Survival Skills',
-    category: 'Educational',
-    description: 'Learn essential wilderness survival techniques',
-    duration: 'Full day',
-    groupSize: '6-12 people',
-    image: 'https://images.unsplash.com/photo-1536939459926-301728717817?auto=format&fit=crop&w=800'
-  },
-]
+export const metadata: Metadata = {
+  title: 'Outdoor Activities',
+  description:
+    'Guided nature walks, rock climbing, wildlife photography and survival skills with Source of Adventure in Kenya.',
+}
 
 export default function Activities() {
   return (
     <>
       <Navigation />
-      
-      <main className="min-h-screen">
-        {/* Hero */}
+      <main id="main">
+        <PageHeader
+          eyebrow="Outdoor activities"
+          title="Something for"
+          highlight="every pace"
+          subtitle="From easy nature walks to adrenaline-pumping climbs, find your kind of outdoors."
+          image={PHOTOS.cycling}
+          focus="center 55%"
+        />
 
-        <PageHeader eyebrow="Outdoor Activities" title="Something for" highlight="every pace" subtitle="From easy nature walks to adrenaline-pumping climbs — find your kind of outdoors." image="https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=2000" focus="center 55%" />
+        <section className="section bg-[var(--paper)]">
+          <div className="shell">
+            <SectionHeading
+              eyebrow="Four ways to get out"
+              title={<>Pick your <span className="text-accent-500">kind of wild</span></>}
+              intro="Ask about any activity on WhatsApp and we’ll share the details, the next date and what to bring."
+            />
 
-        {/* Activities Grid */}
-        <section className="py-20">
-          <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {activities.map((activity) => (
-                <div key={activity.id} className="adventure-card group overflow-hidden">
-                  <div className="relative h-56 mb-6 overflow-hidden rounded-xl">
-                    <img
-                      src={activity.image}
-                      alt={activity.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
-                      <span className="text-sm font-semibold text-gray-900">{activity.category}</span>
+            <div className="space-y-6 md:space-y-8">
+              {activities.map((a, i) => {
+                const flip = i % 2 === 1
+                return (
+                  <article key={a.title} className="reveal card group grid overflow-hidden md:grid-cols-2">
+                    <div className={`reveal-clip relative aspect-[16/10] overflow-hidden bg-stone-200 md:aspect-auto md:min-h-[22rem] ${flip ? 'md:order-last' : ''}`}>
+                      <Image
+                        src={a.image}
+                        alt={a.title}
+                        fill
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                        className="zoom-img object-cover"
+                      />
+                      <span className="chip absolute left-5 top-5 bg-white/90 text-stone-900">{a.category}</span>
                     </div>
-                  </div>
-                  
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">{activity.title}</h3>
-                  <p className="text-gray-600 mb-6">{activity.description}</p>
-                  
-                  <div className="flex justify-between items-center mb-6">
-                    <div className="flex items-center gap-2 text-gray-700">
-                      <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <span>{activity.duration}</span>
+                    <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16">
+                      <span className="display text-5xl text-stone-200 md:text-6xl" aria-hidden>0{i + 1}</span>
+                      <h2 className="headline headline-md mt-4 text-stone-900">{a.title}</h2>
+                      <p className="lede mt-4">{a.description}</p>
+                      <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-stone-100 pt-6 text-sm">
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4 text-accent-500" />
+                          <dt className="sr-only">Duration</dt>
+                          <dd className="font-semibold text-stone-700">{a.duration}</dd>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="h-4 w-4 text-accent-500" />
+                          <dt className="sr-only">Group size</dt>
+                          <dd className="font-semibold text-stone-700">{a.groupSize}</dd>
+                        </div>
+                      </dl>
+                      <a
+                        href={whatsappLink(`Hi Source of Adventure! I'd like to know more about ${a.title}.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-dark mt-8 self-start"
+                      >
+                        <WhatsAppIcon /> Ask about this
+                      </a>
                     </div>
-                    <div className="flex items-center gap-2 text-gray-700">
-                      <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                      </svg>
-                      <span>{activity.groupSize}</span>
-                    </div>
-                  </div>
-                  
-                  <a
-                    href={whatsappLink(`Hi Source of Adventure! I'd like to know more about ${activity.title}.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-adventure-outline block w-full text-center"
-                  >
-                    Ask about this
-                  </a>
-                </div>
-              ))}
+                  </article>
+                )
+              })}
+            </div>
+
+            <div className="reveal mt-16 flex flex-col items-center gap-5 text-center">
+              <p className="lede max-w-xl">Prefer a fixed date with a group? Our scheduled adventures are open for booking now.</p>
+              <Link href="/adventures" className="btn btn-primary">
+                See upcoming adventures <ArrowRight className="arrow" />
+              </Link>
             </div>
           </div>
         </section>
-
-        {/* CTA */}
-        <section className="py-20 bg-gradient-sunset">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-white">Ready for Your Next Adventure?</h2>
-            <p className="text-xl mb-8 max-w-2xl mx-auto text-white/90">
-              Pick a date, bring your crew, and confirm your spot on WhatsApp in under a minute.
-            </p>
-            <Link href="/adventures" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-accent-700 shadow-lg transition-transform hover:-translate-y-0.5">
-              See upcoming adventures
-            </Link>
-          </div>
-        </section>
       </main>
-
       <Footer />
     </>
   )

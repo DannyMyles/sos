@@ -1,6 +1,6 @@
 'use client'
 
-import type { Adventure } from './api'
+import type { Adventure, Product, ProductCategory, TrainingPlan } from './api'
 
 /** Browser-side calls for the admin screens (through /admin-api — see app/admin-api). */
 export type BookingStatus = 'pending' | 'confirmed' | 'cancelled'
@@ -22,6 +22,23 @@ export interface AdminBooking {
 
 export interface AdminAdventure extends Adventure {
   published: boolean
+}
+
+export type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
+
+export interface AdminOrder {
+  id: number
+  orderNumber: string
+  customerName: string
+  customerEmail: string | null
+  customerPhone: string
+  shippingAddress: string
+  notes: string | null
+  status: OrderStatus
+  paymentStatus: 'unpaid' | 'paid'
+  total: number
+  createdAt: string
+  items: { id: number; productId: number; name: string; price: number; quantity: number; size: string | null; color: string | null }[]
 }
 
 export class NotSignedIn extends Error {}
@@ -63,6 +80,22 @@ export const adminApi = {
   saveAdventure: (id: number | null, form: FormData) =>
     call<{ event: AdminAdventure }>(id ? `events/${id}` : 'events', { method: id ? 'PUT' : 'POST', body: form }).then((r) => r.event),
   deleteAdventure: (id: number) => call(`events/${id}`, { method: 'DELETE' }),
+
+  products: () => call<Product[]>('products'),
+  saveProduct: (id: number | null, form: FormData) =>
+    call<Product>(id ? `products/${id}` : 'products', { method: id ? 'PUT' : 'POST', body: form }),
+  deleteProduct: (id: number) => call(`products/${id}`, { method: 'DELETE' }),
+  categories: () => call<(ProductCategory & { productCount: number })[]>('categories'),
+  createCategory: (name: string) => call<ProductCategory>('categories', { method: 'POST', body: JSON.stringify({ name }) }),
+
+  orders: () => call<AdminOrder[]>('orders'),
+  updateOrder: (id: number, patch: { status?: OrderStatus; paymentStatus?: 'unpaid' | 'paid' }) =>
+    call<AdminOrder>(`orders/${id}/status`, { method: 'PATCH', body: JSON.stringify(patch) }),
+
+  plans: () => call<{ trainings: TrainingPlan[] }>('trainings').then((r) => r.trainings),
+  savePlan: (id: string | null, form: FormData) =>
+    call<{ training: TrainingPlan }>(id ? `trainings/${id}` : 'trainings', { method: id ? 'PUT' : 'POST', body: form }).then((r) => r.training),
+  deletePlan: (id: string) => call(`trainings/${id}`, { method: 'DELETE' }),
 }
 
 /** Customer phone as a wa.me number (Kenyan 07…/01… → 2547…/2541…). */

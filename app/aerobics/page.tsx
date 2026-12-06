@@ -1,151 +1,160 @@
-// app/aerobics/page.tsx
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import { BarChart3, CalendarClock, Timer } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
+import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
 import { whatsappLink } from '@/lib/contact'
+import { PHOTOS } from '@/lib/site'
+import { CLASSES as classes, splitSchedule } from '@/lib/classes'
+import TrainingPlans from '@/components/fitness/TrainingPlans'
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
+export const metadata: Metadata = {
+  title: 'Adventure Fitness & Outdoor Aerobics',
+  description:
+    'Outdoor HIIT, trail running, park yoga, bootcamp, sunrise stretch and adventure circuits. See the class schedule and join on WhatsApp.',
+}
 
-const classes = [
-  {
-    id: 1,
-    title: 'Outdoor HIIT',
-    description: 'High-intensity interval training in nature',
-    schedule: 'Mon, Wed, Fri | 6:00 AM',
-    level: 'All Levels',
-    duration: '45 min',
-    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 2,
-    title: 'Trail Running',
-    description: 'Cardio endurance through scenic trails',
-    schedule: 'Tue, Thu, Sat | 7:00 AM',
-    level: 'Intermediate',
-    duration: '60 min',
-    image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 3,
-    title: 'Park Yoga Flow',
-    description: 'Vinyasa yoga in natural surroundings',
-    schedule: 'Daily | 8:00 AM',
-    level: 'Beginner',
-    duration: '60 min',
-    image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 4,
-    title: 'Outdoor Bootcamp',
-    description: 'Full-body strength and conditioning',
-    schedule: 'Mon-Fri | 5:30 PM',
-    level: 'Advanced',
-    duration: '50 min',
-    image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 5,
-    title: 'Sunrise Stretch',
-    description: 'Morning mobility and flexibility',
-    schedule: 'Daily | 6:30 AM',
-    level: 'All Levels',
-    duration: '30 min',
-    image: 'https://images.unsplash.com/photo-1522898467493-49726bf28798?auto=format&fit=crop&w=800'
-  },
-  {
-    id: 6,
-    title: 'Adventure Circuits',
-    description: 'Functional fitness with natural elements',
-    schedule: 'Weekends | 9:00 AM',
-    level: 'Intermediate',
-    duration: '75 min',
-    image: 'https://images.unsplash.com/photo-1599058917765-a780eda07a3e?auto=format&fit=crop&w=800'
-  },
+const benefits = [
+  { title: 'Fresh air', text: 'Increased oxygen intake boosts energy levels.' },
+  { title: 'Vitamin D', text: 'Natural sunlight for bone health and mood.' },
+  { title: 'Mental clarity', text: 'Nature reduces stress and improves focus.' },
+  { title: 'Varied terrain', text: 'Natural surfaces challenge balance and stability.' },
+  { title: 'Social connection', text: 'Community building in beautiful settings.' },
+  { title: 'Sustainability', text: 'Eco-friendly workouts without electricity.' },
 ]
 
 export default function Aerobics() {
   return (
     <>
       <Navigation />
-      
-      <main className="min-h-screen">
-        {/* Hero */}
-        <PageHeader eyebrow="Outdoor Aerobics" title="Train in the" highlight="fresh air" subtitle="Fitness in its natural habitat — open skies, real terrain and energising group sessions." image="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=2000" focus="center 40%" />
+      <main id="main">
+        <PageHeader
+          eyebrow="Adventure fitness"
+          title="Train for the"
+          highlight="trail"
+          subtitle="Coach-led outdoor sessions that build the strength and stamina for your next adventure."
+          image={PHOTOS.hiit}
+          focus="center 40%"
+        >
+          <a href="#plans" className="btn btn-primary">See plans &amp; rates</a>
+          <a
+            href={whatsappLink('Hi Source of Adventure! I’d like to join an outdoor fitness class.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline-light"
+          >
+            <WhatsAppIcon /> Ask a coach
+          </a>
+        </PageHeader>
 
         {/* Classes */}
-        <section className="py-20">
-          <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {classes.map((cls) => (
-                <div key={cls.id} className="adventure-card overflow-hidden">
-                  <div className="relative h-48 mb-6 overflow-hidden rounded-xl">
-                    <img
-                      src={cls.image}
-                      alt={cls.title}
-                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute top-4 left-4 bg-accent text-white px-3 py-1 rounded-full text-sm font-bold">
-                      {cls.duration}
+        <section id="classes" className="section bg-[var(--paper)]">
+          <div className="shell">
+            <SectionHeading
+              eyebrow="Classes"
+              title={<>Six ways to <span className="text-accent-500">sweat outside</span></>}
+              intro="Sessions for every level, from a gentle sunrise stretch to a full bootcamp. Pick a class and message us to join."
+            />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {classes.map((c, i) => {
+                const { days, time } = splitSchedule(c.schedule)
+                return (
+                  <article key={c.title} className={`reveal reveal-delay-${(i % 3) + 1} card card-hover group flex flex-col overflow-hidden`}>
+                    <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
+                      <Image src={c.image} alt={c.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="zoom-img object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 to-transparent" aria-hidden />
+                      <span className="chip absolute left-4 top-4 bg-accent-500 text-white">
+                        <Timer className="h-3 w-3" /> {c.duration}
+                      </span>
+                      <p className="absolute bottom-4 left-4 text-2xl font-display font-medium uppercase tracking-tight text-white">{time}</p>
                     </div>
-                  </div>
-                  
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">{cls.title}</h3>
-                  <p className="text-gray-600 mb-4">{cls.description}</p>
-                  
-                  <div className="space-y-3 mb-6">
-                    <div className="flex items-center gap-2 text-gray-700">
-                      <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <span>{cls.schedule}</span>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="text-xl font-display font-semibold uppercase text-stone-900">{c.title}</h3>
+                      <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-500">{c.description}</p>
+                      <dl className="mt-5 space-y-2 border-t border-stone-100 pt-5 text-sm">
+                        <div className="flex items-center gap-2">
+                          <CalendarClock className="h-4 w-4 text-accent-500" />
+                          <dt className="sr-only">Schedule</dt>
+                          <dd className="font-semibold text-stone-700">{days} · {time}</dd>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <BarChart3 className="h-4 w-4 text-accent-500" />
+                          <dt className="sr-only">Level</dt>
+                          <dd className="font-semibold text-stone-700">{c.level}</dd>
+                        </div>
+                      </dl>
+                      <a
+                        href={whatsappLink(`Hi Source of Adventure! I'd like to join the ${c.title} class (${c.schedule}).`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary mt-6 w-full"
+                      >
+                        <WhatsAppIcon /> Join on WhatsApp
+                      </a>
                     </div>
-                    <div className="flex items-center gap-2 text-gray-700">
-                      <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <span>Level: {cls.level}</span>
-                    </div>
-                  </div>
-                  
-                  <a
-                    href={whatsappLink(`Hi Source of Adventure! I'd like to join the ${cls.title} class (${cls.schedule}).`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-adventure block w-full text-center"
-                  >
-                    Join on WhatsApp
-                  </a>
-                </div>
-              ))}
+                  </article>
+                )
+              })}
             </div>
           </div>
         </section>
 
+        {/* Timetable */}
+        <section className="grain section bg-stone-950 text-white">
+          <div className="shell grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <SectionHeading dark eyebrow="Weekly timetable" title={<>Find a slot <span className="text-accent-500">that fits</span></>} className="!mb-0" />
+            </div>
+            <div className="reveal lg:col-span-8">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Outdoor class timetable</caption>
+                <thead>
+                  <tr className="border-b border-white/15 text-sm font-display font-medium tracking-[0.02em] text-white/70">
+                    <th scope="col" className="py-3 pr-4 font-extrabold">Class</th>
+                    <th scope="col" className="py-3 pr-4 font-extrabold">Days</th>
+                    <th scope="col" className="py-3 pr-4 font-extrabold">Time</th>
+                    <th scope="col" className="hidden py-3 font-extrabold sm:table-cell">Level</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {classes.map((c) => {
+                    const { days, time } = splitSchedule(c.schedule)
+                    return (
+                      <tr key={c.title} className="border-b border-white/10 transition-colors hover:bg-white/[0.03]">
+                        <th scope="row" className="py-4 pr-4 font-extrabold tracking-tight">{c.title}</th>
+                        <td className="py-4 pr-4 text-white/70">{days}</td>
+                        <td className="py-4 pr-4 font-bold text-accent-400">{time}</td>
+                        <td className="hidden py-4 text-white/60 sm:table-cell">{c.level}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <TrainingPlans />
+
         {/* Benefits */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <h2 className="text-4xl font-bold text-center mb-12">Benefits of Outdoor Fitness</h2>
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { title: 'Fresh Air', desc: 'Increased oxygen intake boosts energy levels' },
-                { title: 'Vitamin D', desc: 'Natural sunlight for bone health and mood' },
-                { title: 'Mental Clarity', desc: 'Nature reduces stress and improves focus' },
-                { title: 'Varied Terrain', desc: 'Natural surfaces challenge balance and stability' },
-                { title: 'Social Connection', desc: 'Community building in beautiful settings' },
-                { title: 'Sustainability', desc: 'Eco-friendly workouts without electricity' },
-              ].map((benefit, index) => (
-                <div key={index} className="text-center p-6">
-                  <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mb-4 mx-auto">
-                    <span className="text-2xl">✨</span>
-                  </div>
-                  <h3 className="text-xl font-bold mb-2 text-gradient-adventure">{benefit.title}</h3>
-                  <p className="text-gray-600">{benefit.desc}</p>
+        <section className="section bg-white">
+          <div className="shell">
+            <SectionHeading align="center" eyebrow="Why outside" title={<>Benefits of <span className="text-accent-500">outdoor fitness</span></>} />
+            <div className="grid gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200 sm:grid-cols-2 lg:grid-cols-3">
+              {benefits.map((b, i) => (
+                <div key={b.title} className={`reveal reveal-delay-${(i % 3) + 1} bg-white p-8`}>
+                  <span className="text-xs font-extrabold tracking-[0.2em] text-accent-500">0{i + 1}</span>
+                  <h3 className="mt-4 text-lg font-display font-semibold uppercase text-stone-900">{b.title}</h3>
+                  <p className="mt-2 leading-relaxed text-stone-500">{b.text}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
       </main>
-
       <Footer />
     </>
   )
