@@ -5,10 +5,10 @@ import type { Faq } from '@/lib/api'
 export default function FaqList({ faqs }: { faqs: Faq[] }) {
   if (faqs.length === 0) return null
   return (
-    <div className="divide-y divide-stone-100 overflow-hidden rounded-3xl border border-stone-100 bg-white">
+    <div className="divide-y divide-stone-200 overflow-hidden border border-stone-200 bg-white">
       {faqs.map((f) => (
         <details key={f.id} className="group p-5 open:bg-accent-50/40 sm:p-6">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-stone-900 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-medium text-stone-900 [&::-webkit-details-marker]:hidden">
             {f.question}
             <ChevronDown className="h-5 w-5 shrink-0 text-accent-500 transition-transform group-open:rotate-180" />
           </summary>

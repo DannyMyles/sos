@@ -185,7 +185,50 @@ export interface BookingResult {
   whatsapp: WhatsAppHandoff | null
 }
 
+/** Merchandise (shop). Prices are whole KES. */
+export interface Product {
+  id: number
+  name: string
+  slug: string
+  description: string
+  price: number
+  images: string[]
+  imageDetails: { url: string; color: string | null }[]
+  sizes: string[]
+  colors: string[]
+  inStock: boolean
+  featured: boolean
+  isNew: boolean
+  category?: { id: number; name: string; slug: string }
+}
+
+export interface ProductCategory {
+  id: number
+  name: string
+  slug: string
+}
+
+export interface OrderInput {
+  customerName: string
+  customerPhone: string
+  customerEmail?: string
+  shippingAddress: string
+  notes?: string
+  items: { productId: number; quantity: number; size?: string; color?: string }[]
+}
+
+export interface OrderResult {
+  order: { id: number; orderNumber: string; customerName: string; total: number; status: string }
+  whatsapp: WhatsAppHandoff | null
+}
+
 export const api = {
+  products: () => request<Product[]>('/api/products'),
+  product: (slug: string) => request<Product>(`/api/products/${encodeURIComponent(slug)}`),
+  productCategories: () => request<(ProductCategory & { productCount: number })[]>('/api/categories'),
+  placeOrder: (input: OrderInput) =>
+    request<OrderResult>('/api/orders', { method: 'POST', body: JSON.stringify(input) }),
+
   /** Dated trips and events; `kind` narrows to adventures or events (default: both). */
   adventures: (opts: { upcoming?: boolean; kind?: 'adventure' | 'event' } = {}) => {
     const qs = new URLSearchParams({ ...(opts.upcoming ? { upcoming: 'true' } : {}), ...(opts.kind ? { kind: opts.kind } : {}) }).toString()

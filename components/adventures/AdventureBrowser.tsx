@@ -1,42 +1,68 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Compass, MessageCircle, RefreshCw } from 'lucide-react'
+import { Compass, RefreshCw } from 'lucide-react'
 import { Adventure, api } from '@/lib/api'
-import { useSite } from '@/components/site/SiteProvider'
-import { waLink } from '@/lib/site'
 import AdventureCard from './AdventureCard'
+import FeaturedAdventure from './FeaturedAdventure'
+import NoEventsFallback from './NoEventsFallback'
 import BookingModal from '@/components/booking/BookingModal'
 
-/** Loads upcoming adventures and/or events from the shared API (this app's data only). */
-export function useAdventures(kind?: 'adventure' | 'event') {
-  const [adventures, setAdventures] = useState<Adventure[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+// One request per page view: every component that needs the list (hero,
+// featured card, grid, calendar) shares the same in-flight promise per kind.
+type Kind = 'adventure' | 'event' | undefined
+const cache = new Map<Kind, { at: number; promise: Promise<Adventure[]> }>()
+function fetchAdventures(kind: Kind, force = false) {
+  const hit = cache.get(kind)
+  if (!force && hit && Date.now() - hit.at <= 30_000) return hit.promise
+  const entry = { at: Date.now(), promise: api.adventures({ upcoming: true, kind }) }
+  entry.promise.catch(() => {
+    if (cache.get(kind) === entry) cache.delete(kind)
+  })
+  cache.set(kind, entry)
+  return entry.promise
+}
 
-  const load = useCallback(() => {
-    setLoading(true)
-    setError('')
-    api
-      .adventures({ upcoming: true, kind })
-      .then(setAdventures)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Could not load adventures.'))
-      .finally(() => setLoading(false))
+interface AdventuresState {
+  adventures: Adventure[]
+  loading: boolean
+  error: string
+}
+
+/** Loads upcoming adventures and/or events from the shared API (this app's data only); both when `kind` is omitted. */
+export function useAdventures(kind?: 'adventure' | 'event') {
+  const [state, setState] = useState<AdventuresState>({ adventures: [], loading: true, error: '' })
+
+  const run = useCallback((force: boolean) => {
+    let live = true
+    fetchAdventures(kind, force)
+      .then((adventures) => live && setState({ adventures, loading: false, error: '' }))
+      .catch((e) => live && setState((s) => ({ ...s, loading: false, error: e instanceof Error ? e.message : 'Could not load adventures.' })))
+    return () => {
+      live = false
+    }
   }, [kind])
 
-  useEffect(load, [load])
-  return { adventures, loading, error, reload: load }
+  useEffect(() => run(false), [run])
+
+  /** Refresh after a booking (keeps the current list on screen) or retry after an error. */
+  const reload = useCallback(() => {
+    setState((s) => (s.error ? { ...s, loading: true, error: '' } : s))
+    run(true)
+  }, [run])
+
+  return { ...state, reload }
 }
 
 function SkeletonCard() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
-      <div className="h-52 animate-pulse bg-gray-200" />
-      <div className="space-y-3 p-5">
-        <div className="h-5 w-2/3 animate-pulse rounded bg-gray-200" />
-        <div className="h-4 w-full animate-pulse rounded bg-gray-100" />
-        <div className="h-4 w-1/2 animate-pulse rounded bg-gray-100" />
-        <div className="h-11 animate-pulse rounded-lg bg-gray-200" />
+    <div className="card overflow-hidden" aria-hidden>
+      <div className="aspect-[4/3] animate-pulse bg-stone-200" />
+      <div className="space-y-3 p-6">
+        <div className="h-5 w-2/3 animate-pulse rounded bg-stone-200" />
+        <div className="h-4 w-full animate-pulse rounded bg-stone-100" />
+        <div className="h-4 w-1/2 animate-pulse rounded bg-stone-100" />
+        <div className="mt-6 h-10 animate-pulse rounded bg-stone-200" />
       </div>
     </div>
   )
@@ -47,15 +73,19 @@ interface AdventureBrowserProps {
   filters?: boolean
   /** Cap the number of cards (e.g. on the home page). */
   limit?: number
-  /** Only adventures (trips) or only events; both when omitted. */
+  /** Show the first bookable adventure as a large featured card above the grid. */
+  featured?: boolean
+  /** Include the private-trip card in the no-events fallback (off where the page has its own). */
+  fallbackPrivateTrip?: boolean
+  /** Category to start filtered on (e.g. from /adventures?type=Trekking). */
+  initialCategory?: string
+  /** Trips (default) or events (Admin → Adventures & events → Type). */
   kind?: 'adventure' | 'event'
 }
 
-export default function AdventureBrowser({ filters = false, limit, kind = 'adventure' }: AdventureBrowserProps) {
-  const site = useSite()
+export default function AdventureBrowser({ filters = false, limit, featured = false, fallbackPrivateTrip = true, initialCategory, kind = 'adventure' }: AdventureBrowserProps) {
   const { adventures, loading, error, reload } = useAdventures(kind)
-  const noun = kind === 'event' ? 'events' : 'adventures'
-  const [category, setCategory] = useState('All')
+  const [category, setCategory] = useState(initialCategory || 'All')
   const [difficulty, setDifficulty] = useState('Any level')
   const [booking, setBooking] = useState<Adventure | null>(null)
 
@@ -68,21 +98,23 @@ export default function AdventureBrowser({ filters = false, limit, kind = 'adven
     [adventures]
   )
 
-  const visible = adventures
+  const filtered = adventures
     .filter((a) => category === 'All' || a.category === category)
     .filter((a) => difficulty === 'Any level' || a.difficulty === difficulty)
-    .slice(0, limit)
+  const lead = featured ? (filtered.find((a) => a.spotsRemaining > 0) ?? filtered[0]) : undefined
+  const visible = filtered.filter((a) => a !== lead).slice(0, limit)
 
   const chip = (active: boolean) =>
-    `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-      active ? 'border-accent-500 bg-accent-500 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-accent-400 hover:text-accent-600'
+    `whitespace-nowrap border px-4 py-2.5 font-display text-sm font-medium uppercase tracking-[0.08em] transition-colors ${
+      active ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300 bg-white text-stone-600 hover:border-stone-900 hover:text-stone-900'
     }`
 
   return (
     <>
       {filters && adventures.length > 0 && (
-        <div className="mb-8 space-y-3">
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:justify-center">
+        <div className="mb-10 space-y-3 border-b border-stone-200 pb-8">
+          <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <span className="mr-2 hidden text-[15px] font-display font-medium tracking-[0.02em] text-stone-500 sm:inline">Type</span>
             {categories.map((c) => (
               <button key={c} onClick={() => setCategory(c)} className={chip(category === c)} aria-pressed={category === c}>
                 {c}
@@ -90,7 +122,8 @@ export default function AdventureBrowser({ filters = false, limit, kind = 'adven
             ))}
           </div>
           {difficulties.length > 2 && (
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:justify-center">
+            <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <span className="mr-2 hidden text-[15px] font-display font-medium tracking-[0.02em] text-stone-500 sm:inline">Level</span>
               {difficulties.map((d) => (
                 <button key={d} onClick={() => setDifficulty(d)} className={chip(difficulty === d)} aria-pressed={difficulty === d}>
                   {d}
@@ -102,45 +135,39 @@ export default function AdventureBrowser({ filters = false, limit, kind = 'adven
       )}
 
       {loading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {Array.from({ length: limit ?? 6 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))}
         </div>
       ) : error ? (
-        <div className="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white p-8 text-center">
-          <p className="mb-4 text-gray-700">{error}</p>
-          <button onClick={reload} className="btn-adventure-outline inline-flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" /> Try again
+        <div className="card mx-auto max-w-lg p-10 text-center">
+          <p className="mb-6 text-stone-700">{error}</p>
+          <button onClick={reload} className="btn btn-outline">
+            <RefreshCw /> Try again
           </button>
         </div>
-      ) : visible.length === 0 ? (
-        <div className="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white p-8 text-center">
-          <Compass className="mx-auto mb-3 h-10 w-10 text-accent-400" />
-          <p className="mb-1 font-semibold text-gray-900">
-            {adventures.length === 0 ? `New ${noun} are coming soon` : 'Nothing matches these filters'}
-          </p>
-          <p className="mb-5 text-sm text-gray-600">
-            {adventures.length === 0
-              ? 'Message us and we’ll tell you what’s next — or plan a private trip for your group.'
-              : 'Try another category or level.'}
-          </p>
-          {adventures.length === 0 ? (
-            <a href={waLink(site, `Hi ${site.name}! What ${noun} do you have coming up?`)} target="_blank"
-              rel="noopener noreferrer" className="btn-adventure inline-flex items-center gap-2">
-              <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
-            </a>
-          ) : (
-            <button onClick={() => { setCategory('All'); setDifficulty('Any level') }} className="btn-adventure-outline">
-              Clear filters
-            </button>
-          )}
+      ) : adventures.length === 0 ? (
+        <NoEventsFallback privateTrip={fallbackPrivateTrip} kind={kind} />
+      ) : filtered.length === 0 ? (
+        <div className="card mx-auto max-w-lg p-10 text-center">
+          <Compass className="mx-auto mb-4 h-10 w-10 text-accent-500" />
+          <p className="mb-2 text-lg font-extrabold tracking-tight text-stone-900">Nothing matches these filters</p>
+          <p className="mb-7 text-sm leading-relaxed text-stone-500">Try another category or level.</p>
+          <button onClick={() => { setCategory('All'); setDifficulty('Any level') }} className="btn btn-outline">
+            Clear filters
+          </button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((a) => (
-            <AdventureCard key={a.id} adventure={a} onBook={setBooking} />
-          ))}
+        <div className="space-y-6 lg:space-y-8">
+          {lead && <FeaturedAdventure adventure={lead} onBook={setBooking} />}
+          {visible.length > 0 && (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {visible.map((a) => (
+                <AdventureCard key={a.id} adventure={a} onBook={setBooking} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 

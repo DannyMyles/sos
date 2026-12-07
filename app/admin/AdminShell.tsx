@@ -16,7 +16,9 @@ import {
   Mail,
   Menu,
   Mountain,
+  Package,
   Settings,
+  ShoppingBag,
   X,
 } from 'lucide-react'
 import { adminApi } from '@/lib/adminApi'
@@ -28,6 +30,8 @@ const NAV = [
   { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
   { href: '/admin/adventures', label: 'Adventures & events', icon: Mountain },
   { href: '/admin/services', label: 'Activities & classes', icon: Layers },
+  { href: '/admin/products', label: 'Shop products', icon: Package },
+  { href: '/admin/orders', label: 'Shop orders', icon: ShoppingBag },
   { href: '/admin/content', label: 'Website content', icon: FileText },
   { href: '/admin/emails', label: 'Email log', icon: Mail },
   { href: '/admin/settings', label: 'Settings', icon: Settings },

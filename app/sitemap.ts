@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
+import { SITE_URL } from '@/lib/siteUrl'
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3001').replace(/\/+$/, '')
 const BACKEND_URL = (process.env.BACKEND_URL || 'http://localhost:4000').replace(/\/+$/, '')
 const APP_KEY = process.env.NEXT_PUBLIC_APP_KEY || 'sos'
 
@@ -35,12 +35,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/', 'weekly', 1, adventures),
     page('/adventures', 'daily', 0.9, adventures),
     page('/events', 'daily', 0.8, events),
+    page('/destinations', 'monthly', 0.8),
     page('/activities', 'weekly', 0.8),
+    page('/aerobics', 'weekly', 0.7),
     page('/corporate', 'monthly', 0.8),
     page('/calendar', 'daily', 0.6, adventures),
+    page('/shop', 'weekly', 0.7),
     page('/gallery', 'weekly', 0.5),
     page('/about', 'monthly', 0.6),
     page('/contact', 'monthly', 0.6),
     page('/site-map', 'monthly', 0.2),
+    page('/privacy', 'yearly', 0.3),
+    page('/cookies', 'yearly', 0.3),
+    page('/terms', 'yearly', 0.3),
   ]
 }

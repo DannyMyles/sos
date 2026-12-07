@@ -16,7 +16,7 @@ export function CorporateGrid({ services }: { services: Service[] }) {
 
   if (services.length === 0) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-dashed border-stone-300 bg-white p-10 text-center text-stone-600">
+      <div className="mx-auto max-w-lg border border-dashed border-stone-300 bg-white p-10 text-center text-stone-600">
         Corporate packages are being finalised — use the form below and we’ll tailor a programme for your team.
       </div>
     )
@@ -32,7 +32,7 @@ export function CorporateGrid({ services }: { services: Service[] }) {
               role="tab"
               aria-selected={category === c}
               onClick={() => setCategory(c)}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${category === c ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-accent-300'}`}
+              className={`whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition-colors ${category === c ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-accent-300'}`}
             >
               {c}
             </button>
@@ -47,14 +47,14 @@ export function CorporateGrid({ services }: { services: Service[] }) {
             s.location && { icon: MapPin, text: s.location },
           ].filter(Boolean) as { icon: typeof Clock; text: string }[]
           return (
-            <article key={s.id} className="group flex flex-col overflow-hidden rounded-3xl border border-stone-100 bg-white shadow-sm transition-shadow hover:shadow-xl">
+            <article key={s.id} className="group flex flex-col overflow-hidden border border-stone-100 bg-white shadow-sm transition-shadow hover:shadow-xl">
               <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
                 {s.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={s.image} alt={s.title} loading="lazy" className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-105" />
                 )}
-                {s.category && <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-stone-800">{s.category}</span>}
-                {s.popular && <span className="absolute right-4 top-4 rounded-full bg-accent-500 px-3 py-1 text-xs font-bold text-white">Popular</span>}
+                {s.category && <span className="absolute left-4 top-4 bg-white/90 px-3 py-1 text-xs font-bold text-stone-800">{s.category}</span>}
+                {s.popular && <span className="absolute right-4 top-4 bg-accent-500 px-3 py-1 text-xs font-bold text-white">Popular</span>}
               </div>
               <div className="flex flex-1 flex-col p-6">
                 <h3 className="mb-2 text-xl font-bold text-stone-900">{s.title}</h3>
@@ -75,7 +75,7 @@ export function CorporateGrid({ services }: { services: Service[] }) {
                   <div className="mb-5 space-y-2">
                     {s.packages.map((p) => (
                       <button key={p.id} type="button" disabled={!s.available} onClick={() => setBooking({ service: s, packageId: p.id })}
-                        className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm ring-1 transition-colors disabled:cursor-not-allowed ${p.popular ? 'bg-accent-50 ring-accent-300' : 'ring-stone-200 hover:ring-accent-300'}`}>
+                        className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm ring-1 transition-colors disabled:cursor-not-allowed ${p.popular ? 'bg-accent-50 ring-accent-300' : 'ring-stone-200 hover:ring-accent-300'}`}>
                         <span>
                           <span className="block font-semibold text-stone-900">{p.name}</span>
                           {p.description && <span className="block text-xs text-stone-500">{p.description}</span>}
@@ -88,11 +88,11 @@ export function CorporateGrid({ services }: { services: Service[] }) {
                 <div className="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
                   <span className="text-sm font-bold text-stone-900">{servicePriceLabel(s)}</span>
                   {s.available ? (
-                    <button type="button" onClick={() => setBooking({ service: s })} className="inline-flex items-center gap-1.5 rounded-full bg-accent-500 px-4 py-2 text-sm font-bold text-white hover:bg-accent-600">
+                    <button type="button" onClick={() => setBooking({ service: s })} className="inline-flex items-center gap-1.5 bg-accent-500 px-4 py-2.5 text-sm font-display font-medium uppercase tracking-[0.06em] text-white hover:bg-accent-600">
                       <Building2 className="h-4 w-4" /> Get a quote
                     </button>
                   ) : (
-                    <span className="rounded-full bg-stone-100 px-4 py-2 text-xs font-semibold text-stone-500">Currently unavailable</span>
+                    <span className="bg-stone-100 px-4 py-2 text-xs font-semibold text-stone-500">Currently unavailable</span>
                   )}
                 </div>
               </div>
@@ -166,7 +166,7 @@ export function CorporateQuoteForm({ services }: { services: Service[] }) {
           Reference <span className="font-mono font-semibold text-stone-900">{done.enquiry.reference}</span>. We’ve emailed you a copy and will be in touch shortly.
         </p>
         {done.whatsapp && (
-          <a href={done.whatsapp.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white hover:bg-[#1ebe5b]">
+          <a href={done.whatsapp.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 bg-[#25D366] px-6 py-3 font-semibold text-white hover:bg-[#1ebe5b]">
             <MessageCircle className="h-5 w-5" /> Continue on WhatsApp
           </a>
         )}
@@ -197,7 +197,7 @@ export function CorporateQuoteForm({ services }: { services: Service[] }) {
       <label className="block sm:col-span-2">{label('Preferred location', 'optional')}<input value={form.location} onChange={set('location')} maxLength={200} className="field" placeholder="Ngong Hills, Karura, Hell’s Gate, out of town…" /></label>
       <label className="block sm:col-span-2">{label('Goals & special requirements')}<textarea rows={4} value={form.message} onChange={set('message')} maxLength={2000} className="field" placeholder="What would a great day look like? Fitness levels, transport, catering, budget…" aria-invalid={!!errors.message} />{err('message')}</label>
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">
+        <p role="alert" className="flex items-start gap-2 border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </p>
       )}

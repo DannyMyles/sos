@@ -1,10 +1,27 @@
 'use client'
 
-import type { Adventure } from './api'
+import type { Adventure, Product, ProductCategory } from './api'
 
 /** Browser-side calls for the sign-in and adventure screens (through /admin-api — see app/admin-api). */
 export interface AdminAdventure extends Adventure {
   published: boolean
+}
+
+export type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
+
+export interface AdminOrder {
+  id: number
+  orderNumber: string
+  customerName: string
+  customerEmail: string | null
+  customerPhone: string
+  shippingAddress: string
+  notes: string | null
+  status: OrderStatus
+  paymentStatus: 'unpaid' | 'paid'
+  total: number
+  createdAt: string
+  items: { id: number; productId: number; name: string; price: number; quantity: number; size: string | null; color: string | null }[]
 }
 
 export class NotSignedIn extends Error {}
@@ -41,4 +58,21 @@ export const adminApi = {
   saveAdventure: (id: number | null, form: FormData) =>
     call<{ event: AdminAdventure }>(id ? `events/${id}` : 'events', { method: id ? 'PUT' : 'POST', body: form }).then((r) => r.event),
   deleteAdventure: (id: number) => call(`events/${id}`, { method: 'DELETE' }),
+
+  products: () => call<Product[]>('products'),
+  saveProduct: (id: number | null, form: FormData) =>
+    call<Product>(id ? `products/${id}` : 'products', { method: id ? 'PUT' : 'POST', body: form }),
+  deleteProduct: (id: number) => call(`products/${id}`, { method: 'DELETE' }),
+  categories: () => call<(ProductCategory & { productCount: number })[]>('categories'),
+  createCategory: (name: string) => call<ProductCategory>('categories', { method: 'POST', body: JSON.stringify({ name }) }),
+
+  orders: () => call<AdminOrder[]>('orders'),
+  updateOrder: (id: number, patch: { status?: OrderStatus; paymentStatus?: 'unpaid' | 'paid' }) =>
+    call<AdminOrder>(`orders/${id}/status`, { method: 'PATCH', body: JSON.stringify(patch) }),
+}
+
+/** Kenyan numbers typed as 07… become 2547… for wa.me links. */
+export function waNumber(phone: string) {
+  const d = phone.replace(/\D/g, '')
+  return d.startsWith('0') && d.length === 10 ? `254${d.slice(1)}` : d
 }

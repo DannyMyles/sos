@@ -6,7 +6,9 @@ import { adminToken, backend } from '@/lib/adminSession'
  * session's backend token attached server-side. Only the endpoints the admin
  * screens need are forwarded.
  */
-const ALLOWED = /^(events|enquiries|trainings|faqs|banners|testimonials|gallery|app|admin)(\/[A-Za-z0-9_-]+)*$/
+const ALLOWED = /^(events|enquiries|trainings|faqs|banners|testimonials|gallery|app|admin|products|categories|orders)(\/[A-Za-z0-9_-]+)*$/
+// The shop endpoints live under /api/… on the backend; everything else under /api/v1/….
+const SHOP = /^(products|categories|orders)(\/|$)/
 
 /** State-changing requests must come from this site's own pages. */
 function sameOrigin(req: NextRequest) {
@@ -23,7 +25,7 @@ async function forward(req: NextRequest, path: string[]) {
   if (req.method !== 'GET' && !sameOrigin(req)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const isMultipart = (req.headers.get('content-type') || '').startsWith('multipart/form-data')
-  const res = await backend(`/api/v1/${joined}${req.nextUrl.search}`, {
+  const res = await backend(`${SHOP.test(joined) ? '/api' : '/api/v1'}/${joined}${req.nextUrl.search}`, {
     method: req.method,
     token,
     headers: hasBody && !isMultipart ? { 'content-type': 'application/json' } : undefined,

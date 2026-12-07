@@ -25,13 +25,17 @@ export default async function EventsPage() {
   return (
     <>
       <Navigation />
-      <main className="min-h-screen">
+      <main id="main">
         <PageHeader eyebrow={header.eyebrow} title={header.title} highlight={header.highlight} subtitle={header.subtitle} image={header.imageUrl} focus="center 45%" />
-        <section className="py-12 md:py-16">
-          <div className="container mx-auto px-4">
-            <div className="mb-6 flex justify-end">
-              <Link href="/calendar" className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:border-accent-300 hover:text-accent-700">
-                <CalendarDays className="h-4 w-4" /> Calendar view
+        <section className="section bg-[var(--paper)]">
+          <div className="shell">
+            <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p className="eyebrow">Upcoming</p>
+                <h2 className="headline headline-md mt-2 text-stone-900">Runs, hikes <span className="headline-muted">and meet-ups.</span></h2>
+              </div>
+              <Link href="/calendar" className="btn btn-outline self-start sm:self-auto">
+                <CalendarDays /> Calendar view
               </Link>
             </div>
             <AdventureBrowser kind="event" filters />

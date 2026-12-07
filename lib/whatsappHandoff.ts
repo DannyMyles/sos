@@ -1,5 +1,7 @@
 'use client';
 
+import { getConsent } from './consent';
+
 /**
  * Opening WhatsApp after an order/booking is saved.
  *
@@ -57,6 +59,8 @@ export function loadContactDetails(): SavedContactDetails {
 }
 
 export function saveContactDetails(details: SavedContactDetails) {
+  // Only with the visitor's OK from the cookie banner (see lib/consent.ts).
+  if (getConsent() !== 'accepted') return;
   try {
     window.localStorage.setItem(DETAILS_KEY, JSON.stringify({ ...loadContactDetails(), ...details }));
   } catch {

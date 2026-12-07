@@ -1,83 +1,133 @@
+import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
+import { ArrowRight, Clock, Users } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
+import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
-import { getSite, pageHeader } from '@/lib/site'
-import ServiceGrid from '@/components/services/ServiceGrid'
-import { api, safe } from '@/lib/api'
+import { getSite, pageHeader, PHOTOS, waLink } from '@/lib/site'
+import { api, safe, servicePriceLabel, type Service } from '@/lib/api'
+import { ACTIVITIES } from '@/lib/activities'
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
+import EnquireButton from '@/components/services/EnquireButton'
 
-export const metadata = { title: 'Activities & Fitness Classes' }
+export const metadata: Metadata = {
+  title: 'Outdoor Activities',
+  description:
+    'Guided nature walks, rock climbing, wildlife photography and survival skills with Source of Adventure in Kenya.',
+}
 export const dynamic = 'force-dynamic'
 
-/** Outdoor activities and fitness classes (service categories "Outdoor Activity" / "Outdoor Fitness"). */
+interface Item {
+  title: string
+  category: string | null
+  description: string
+  duration: string | null
+  groupSize: string | null
+  image: string
+  price?: string
+  service?: Service
+}
+
+/**
+ * Activities from Admin → Activities & classes (category "Outdoor Activity").
+ * Until any are published, the page shows the built-in list with a WhatsApp link.
+ */
 export default async function Activities() {
-  const [site, activities, classes] = await Promise.all([
-    getSite(),
-    safe(api.services({ category: 'Outdoor Activity' }), []),
-    safe(api.services({ category: 'Outdoor Fitness' }), []),
-  ])
+  const [site, services] = await Promise.all([getSite(), safe(api.services({ category: 'Outdoor Activity' }), [])])
   const header = pageHeader(site, 'activities', {
-    eyebrow: 'Activities & classes',
+    eyebrow: 'Outdoor activities',
     title: 'Something for',
     highlight: 'every pace',
-    subtitle: 'From easy nature walks to adrenaline-pumping climbs and open-air fitness classes.',
-    imageUrl: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=2000',
+    subtitle: 'From easy nature walks to adrenaline-pumping climbs, find your kind of outdoors.',
+    imageUrl: PHOTOS.cycling,
   })
-  const benefits = site.settings.highlights ?? []
+
+  const items: Item[] =
+    services.length > 0
+      ? services.map((s) => ({ ...s, price: servicePriceLabel(s), service: s }))
+      : ACTIVITIES.map((a) => ({ ...a }))
 
   return (
     <>
       <Navigation />
-      <main className="min-h-screen">
+      <main id="main">
         <PageHeader eyebrow={header.eyebrow} title={header.title} highlight={header.highlight} subtitle={header.subtitle} image={header.imageUrl} focus="center 55%" />
 
-        <nav aria-label="On this page" className="container mx-auto flex justify-center gap-2 px-4 pt-8">
-          <a href="#activities" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-accent-300">Outdoor activities</a>
-          <a href="#classes" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-accent-300">Fitness classes</a>
-        </nav>
+        <section className="section bg-[var(--paper)]">
+          <div className="shell">
+            <SectionHeading
+              eyebrow="Ways to get out"
+              title={<>Pick your <span className="text-accent-500">kind of wild</span></>}
+              intro="Book an activity or ask about it and we’ll share the details, the next date and what to bring."
+            />
 
-        <section id="activities" className="scroll-mt-24 py-12 md:py-16">
-          <div className="container mx-auto px-4">
-            <h2 className="mb-8 text-3xl font-extrabold tracking-tight md:text-4xl">Outdoor activities</h2>
-            <ServiceGrid services={activities} emptyText="New activities are coming soon. Tell us what you’d like to do and we’ll set it up." />
-          </div>
-        </section>
-
-        <section id="classes" className="scroll-mt-24 bg-white py-12 md:py-16">
-          <div className="container mx-auto px-4">
-            <h2 className="mb-2 text-3xl font-extrabold tracking-tight md:text-4xl">Outdoor fitness classes</h2>
-            <p className="mb-8 text-stone-600">Open skies, real terrain and energising group sessions.</p>
-            <ServiceGrid services={classes} emptyText="The class timetable is being updated. Message us for this week’s sessions." />
-          </div>
-        </section>
-
-        {benefits.length > 0 && (
-          <section className="py-16 md:py-20">
-            <div className="container mx-auto px-4">
-              <h2 className="mb-10 text-center text-3xl font-bold md:text-4xl">Why train outdoors</h2>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {benefits.map((b) => (
-                  <div key={b.title} className="reveal rounded-2xl border border-stone-100 bg-white p-6 text-center">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-50 text-accent-600">
-                      <Sparkles className="h-5 w-5" />
+            <div className="space-y-6 md:space-y-8">
+              {items.map((a, i) => {
+                const flip = i % 2 === 1
+                return (
+                  <article key={a.title} className="reveal card group grid overflow-hidden md:grid-cols-2">
+                    <div className={`reveal-clip relative aspect-[16/10] overflow-hidden bg-stone-200 md:aspect-auto md:min-h-[22rem] ${flip ? 'md:order-last' : ''}`}>
+                      {a.image && (
+                        <Image src={a.image} alt={a.title} fill sizes="(min-width: 768px) 50vw, 100vw" className="zoom-img object-cover" />
+                      )}
+                      {a.category && <span className="chip absolute left-5 top-5 bg-white/90 text-stone-900">{a.category}</span>}
                     </div>
-                    <h3 className="mb-2 text-lg font-bold text-stone-900">{b.title}</h3>
-                    <p className="text-stone-600">{b.text}</p>
-                  </div>
-                ))}
-              </div>
+                    <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16">
+                      <span className="display text-5xl text-stone-200 md:text-6xl" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                      <h2 className="headline headline-md mt-4 text-stone-900">{a.title}</h2>
+                      <p className="lede mt-4">{a.description}</p>
+                      {(a.duration || a.groupSize || a.price) && (
+                        <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-stone-100 pt-6 text-sm">
+                          {a.duration && (
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4 text-accent-500" />
+                              <dt className="sr-only">Duration</dt>
+                              <dd className="font-semibold text-stone-700">{a.duration}</dd>
+                            </div>
+                          )}
+                          {a.groupSize && (
+                            <div className="flex items-center gap-2">
+                              <Users className="h-4 w-4 text-accent-500" />
+                              <dt className="sr-only">Group size</dt>
+                              <dd className="font-semibold text-stone-700">{a.groupSize}</dd>
+                            </div>
+                          )}
+                          {a.price && (
+                            <div>
+                              <dt className="sr-only">Price</dt>
+                              <dd className="font-semibold text-stone-900">{a.price}</dd>
+                            </div>
+                          )}
+                        </dl>
+                      )}
+                      {a.service ? (
+                        <div className="mt-8 self-start">
+                          <EnquireButton service={a.service}>Book or enquire</EnquireButton>
+                        </div>
+                      ) : (
+                        <a
+                          href={waLink(site, `Hi ${site.name}! I'd like to know more about ${a.title}.`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-dark mt-8 self-start"
+                        >
+                          <WhatsAppIcon /> Ask about this
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
             </div>
-          </section>
-        )}
 
-        <section className="bg-gradient-sunset py-20">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">Ready for Your Next Adventure?</h2>
-            <p className="mx-auto mb-8 max-w-2xl text-xl text-white/90">Pick a date, bring your crew, and confirm your spot on WhatsApp in under a minute.</p>
-            <Link href="/adventures" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-accent-700 shadow-lg transition-transform hover:-translate-y-0.5">
-              See upcoming adventures
-            </Link>
+            <div className="reveal mt-16 flex flex-col items-center gap-5 text-center">
+              <p className="lede max-w-xl">Prefer a fixed date with a group? Our scheduled adventures are open for booking now.</p>
+              <Link href="/adventures" className="btn btn-primary">
+                See upcoming adventures <ArrowRight className="arrow" />
+              </Link>
+            </div>
           </div>
         </section>
       </main>

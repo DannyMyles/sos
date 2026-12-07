@@ -34,14 +34,14 @@ function LoginForm() {
       <div className="mb-2 text-center">
         <Image src="/SOA Logo-03.png" alt="Source of Adventure" width={64} height={64} className="mx-auto mb-3" />
         <h1 className="text-2xl font-bold">Admin sign in</h1>
-        <p className="text-sm text-gray-500">Manage adventures and bookings</p>
+        <p className="text-sm text-stone-500">Manage adventures and bookings</p>
       </div>
       <div>
-        <label htmlFor="a-email" className="mb-1.5 block text-sm font-medium text-gray-700">Email</label>
+        <label htmlFor="a-email" className="mb-1.5 block text-sm font-medium text-stone-700">Email</label>
         <input id="a-email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
       </div>
       <div>
-        <label htmlFor="a-pass" className="mb-1.5 block text-sm font-medium text-gray-700">Password</label>
+        <label htmlFor="a-pass" className="mb-1.5 block text-sm font-medium text-stone-700">Password</label>
         <input id="a-pass" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field" />
       </div>
       {error && (

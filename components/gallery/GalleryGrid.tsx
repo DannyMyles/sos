@@ -22,7 +22,7 @@ const BASE_PHOTOS: Photo[] = [
   { src: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=1200', alt: 'Coastal cycling' },
   { src: 'https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=1200', alt: 'Rock climbing' },
   { src: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200', alt: 'Desert landscape' },
-  { src: 'https://images.unsplash.com/photo-1536939459926-301728717817?auto=format&fit=crop&w=1200', alt: 'Camping under the sky' },
+  { src: 'https://images.unsplash.com/photo-1520095972714-909e91b038e5?auto=format&fit=crop&w=1200', alt: 'Camping under the sky' },
 ]
 
 export default function GalleryGrid() {
@@ -77,7 +77,7 @@ export default function GalleryGrid() {
           <button
             key={photo.src}
             onClick={() => setOpen(i)}
-            className="group mb-3 block w-full overflow-hidden rounded-2xl bg-gray-100 sm:mb-4 break-inside-avoid focus-visible:ring-4 focus-visible:ring-accent-300"
+            className="reveal group relative mb-3 block w-full overflow-hidden rounded-lg bg-stone-900 sm:mb-4 break-inside-avoid focus-visible:ring-4 focus-visible:ring-accent-500"
             aria-label={`View photo: ${photo.alt}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -85,15 +85,18 @@ export default function GalleryGrid() {
               src={photo.src}
               alt={photo.alt}
               loading={i < 4 ? 'eager' : 'lazy'}
-              className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className="zoom-img w-full"
             />
+            <span className="absolute inset-0 flex items-end bg-gradient-to-t from-stone-950/80 via-transparent to-transparent p-4 text-left text-sm font-display font-medium uppercase tracking-[0.14em] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+              {photo.alt}
+            </span>
           </button>
         ))}
       </div>
 
       {open !== null && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm animate-[sheet-in_200ms_ease-out]"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-stone-950/95 backdrop-blur-sm animate-[sheet-in_200ms_ease-out]"
           role="dialog"
           aria-modal="true"
           aria-label={photos[open].alt}
@@ -110,25 +113,25 @@ export default function GalleryGrid() {
           <img
             src={photos[open].src}
             alt={photos[open].alt}
-            className="max-h-[85vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
+            className="max-h-[85vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
           <p className="absolute bottom-5 left-0 right-0 text-center text-sm text-white/80">
             {photos[open].alt} · {open + 1} / {photos.length}
           </p>
-          <button onClick={close} className="absolute right-4 top-4 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20" aria-label="Close">
+          <button onClick={close} className="absolute right-4 top-4 bg-white/10 p-2.5 text-white hover:bg-white/20" aria-label="Close">
             <X className="h-6 w-6" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); step(-1) }}
-            className="absolute left-3 hidden rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:block"
+            className="absolute left-3 hidden bg-white/10 p-3 text-white hover:bg-white/20 sm:block"
             aria-label="Previous photo"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); step(1) }}
-            className="absolute right-3 hidden rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:block"
+            className="absolute right-3 hidden bg-white/10 p-3 text-white hover:bg-white/20 sm:block"
             aria-label="Next photo"
           >
             <ChevronRight className="h-6 w-6" />

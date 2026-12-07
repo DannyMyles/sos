@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertCircle, Calendar, CheckCircle, Loader2, MapPin, MessageCircle, Minus, Plus, X } from 'lucide-react'
+import { AlertCircle, Calendar, CheckCircle, Loader2, MapPin, Minus, Plus, X } from 'lucide-react'
 import { Adventure, BookingResult, api, formatDate, formatKES, newRequestId, priceLabel } from '@/lib/api'
 import { useSite } from '@/components/site/SiteProvider'
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 import {
   PHONE_REGEX,
   cancelWhatsAppTab,
@@ -108,10 +109,10 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
       aria-labelledby="booking-title"
     >
       <div
-        className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl animate-[sheet-in_200ms_ease-out]"
+        className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-xl bg-white shadow-2xl animate-[sheet-in_200ms_ease-out]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative h-32 sm:h-36 overflow-hidden rounded-t-3xl">
+        <div className="relative h-36 sm:h-40 overflow-hidden rounded-t-2xl sm:rounded-t-xl">
           {adventure.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={adventure.image} alt="" className="h-full w-full object-cover object-[50%_25%]" />
@@ -119,13 +120,13 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-black/10" />
           <button
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-gray-700 hover:bg-white"
+            className="absolute right-3 top-3 bg-white/90 p-2 text-stone-700 hover:bg-white"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
           <div className="absolute bottom-3 left-5 right-5 text-white">
-            <h2 id="booking-title" className="text-xl font-bold leading-tight">
+            <h2 id="booking-title" className="text-xl font-display font-semibold uppercase leading-snug">
               {booked ? 'Spot reserved!' : adventure.title}
             </h2>
             {!booked && (
@@ -149,10 +150,10 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
                 <CheckCircle className="h-7 w-7 text-green-600" />
               </div>
-              <p className="text-gray-700">
+              <p className="text-stone-700">
                 Booking reference <span className="font-mono font-semibold">{booked.registration.ticketNumber}</span>
               </p>
-              <p className="mt-1 mb-6 text-sm text-gray-500">
+              <p className="mt-1 mb-6 text-sm text-stone-500">
                 {opened
                   ? 'WhatsApp has opened with your booking — tap Send and we’ll confirm your spot.'
                   : 'Send your booking to us on WhatsApp and we’ll confirm your spot.'}
@@ -163,25 +164,25 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
                   href={booked.whatsapp.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-semibold text-white transition-colors hover:bg-[#1ebe5b]"
+                  className="btn btn-whatsapp w-full"
                 >
-                  <MessageCircle className="h-5 w-5" />
+                  <WhatsAppIcon className="h-5 w-5" />
                   {opened ? 'Open WhatsApp again' : 'Send booking on WhatsApp'}
                 </a>
               )}
-              <button onClick={onClose} className="mt-3 w-full py-2 text-gray-600 hover:text-accent-600">
+              <button onClick={onClose} className="mt-3 w-full py-2 text-stone-600 hover:text-accent-600">
                 Done
               </button>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               <div>
-                <label htmlFor="bk-name" className="mb-1.5 block text-sm font-medium text-gray-700">Full name</label>
+                <label htmlFor="bk-name" className="mb-1.5 block text-sm font-medium text-stone-700">Full name</label>
                 <input ref={firstField} id="bk-name" required maxLength={100} autoComplete="name" value={name}
                   onChange={(e) => setName(e.target.value)} className="field" placeholder="Jane Wanjiku" />
               </div>
               <div>
-                <label htmlFor="bk-phone" className="mb-1.5 block text-sm font-medium text-gray-700">Phone (WhatsApp)</label>
+                <label htmlFor="bk-phone" className="mb-1.5 block text-sm font-medium text-stone-700">Phone (WhatsApp)</label>
                 <input id="bk-phone" type="tel" inputMode="tel" required maxLength={20} autoComplete="tel" value={phone}
                   onChange={(e) => setPhone(e.target.value)} className="field" placeholder="0712 345 678" />
               </div>
@@ -193,17 +194,17 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
                   onChange={(e) => setEmail(e.target.value)} className="field" placeholder="you@example.com" />
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-700">
-                  People <span className="font-normal text-gray-400">({adventure.spotsRemaining} spots left)</span>
+                <span className="text-sm font-medium text-stone-700">
+                  People <span className="font-normal text-stone-500">({adventure.spotsRemaining} spots left)</span>
                 </span>
-                <div className="flex items-center rounded-xl border border-gray-200">
+                <div className="flex items-center border border-stone-200">
                   <button type="button" onClick={() => setPeople((n) => Math.max(1, n - 1))} disabled={people <= 1}
-                    className="rounded-l-xl p-2.5 hover:bg-gray-50 disabled:opacity-40" aria-label="Fewer people">
+                    className="p-2.5 hover:bg-stone-50 disabled:opacity-40" aria-label="Fewer people">
                     <Minus className="h-4 w-4" />
                   </button>
                   <span className="w-10 text-center font-semibold" aria-live="polite">{people}</span>
                   <button type="button" onClick={() => setPeople((n) => Math.min(maxPeople, n + 1))} disabled={people >= maxPeople}
-                    className="rounded-r-xl p-2.5 hover:bg-gray-50 disabled:opacity-40" aria-label="More people">
+                    className="p-2.5 hover:bg-stone-50 disabled:opacity-40" aria-label="More people">
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
@@ -215,10 +216,10 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
               </details>
 
               <div className="flex justify-between rounded-xl bg-accent-50 px-4 py-3 text-sm">
-                <span className="text-gray-600">
+                <span className="text-stone-600">
                   {adventure.price > 0 ? `${formatKES(adventure.price)} × ${people}` : priceLabel(0)}
                 </span>
-                {adventure.price > 0 && <span className="font-bold text-gray-900">{formatKES(adventure.price * people)}</span>}
+                {adventure.price > 0 && <span className="font-bold text-stone-900">{formatKES(adventure.price * people)}</span>}
               </div>
 
               {error && (
@@ -229,11 +230,11 @@ export default function BookingModal({ adventure, onClose, onBooked }: BookingMo
               )}
 
               <button type="submit" disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-semibold text-white transition-colors hover:bg-[#1ebe5b] disabled:opacity-60">
-                {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
+                className="btn btn-whatsapp w-full">
+                {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <WhatsAppIcon className="h-5 w-5" />}
                 {submitting ? 'Booking…' : 'Book on WhatsApp'}
               </button>
-              <p className="text-center text-xs text-gray-500">
+              <p className="text-center text-xs text-stone-500">
                 {site.settings.booking?.whatsappNotice || 'No payment now — we confirm your spot and payment on WhatsApp.'}
               </p>
             </form>

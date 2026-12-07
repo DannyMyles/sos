@@ -45,19 +45,19 @@ export default function Calendar({ adventures, onBook }: CalendarProps) {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <button onClick={() => shift(-1)} className="rounded-lg p-2 hover:bg-gray-100" aria-label="Previous month">
+      <div className="mb-6 flex items-center justify-between gap-2">
+        <button onClick={() => shift(-1)} className="flex h-10 w-10 items-center justify-center border border-stone-200 transition-colors hover:border-stone-900" aria-label="Previous month">
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <h2 className="text-lg font-bold sm:text-xl">
+        <h2 className="text-lg font-display font-semibold uppercase sm:text-2xl">
           {month.toLocaleDateString('en-KE', { month: 'long', year: 'numeric' })}
         </h2>
-        <button onClick={() => shift(1)} className="rounded-lg p-2 hover:bg-gray-100" aria-label="Next month">
+        <button onClick={() => shift(1)} className="flex h-10 w-10 items-center justify-center border border-stone-200 transition-colors hover:border-stone-900" aria-label="Next month">
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-display font-medium uppercase tracking-[0.16em] text-stone-500">
         {WEEKDAYS.map((d) => (
           <div key={d} className="py-1">{d}</div>
         ))}
@@ -74,41 +74,41 @@ export default function Calendar({ adventures, onBook }: CalendarProps) {
               onClick={() => setSelected(key)}
               aria-pressed={isSelected}
               aria-label={`${date.toDateString()}${count ? `, ${count} adventure${count > 1 ? 's' : ''}` : ''}`}
-              className={`flex h-11 sm:h-14 flex-col items-center justify-center rounded-xl text-sm transition-colors ${
+              className={`flex h-11 sm:h-16 flex-col items-center justify-center text-sm transition-colors ${
                 isSelected
-                  ? 'bg-accent-500 font-bold text-white'
+                  ? 'bg-stone-950 font-bold text-white'
                   : count
-                    ? 'bg-accent-50 font-semibold text-accent-800 hover:bg-accent-100'
-                    : 'hover:bg-gray-50'
-              } ${inMonth ? '' : 'opacity-40'} ${key === today && !isSelected ? 'ring-2 ring-accent-300' : ''}`}
+                    ? 'bg-accent-50 font-bold text-accent-800 hover:bg-accent-100'
+                    : 'hover:bg-stone-50'
+              } ${inMonth ? '' : 'opacity-40'} ${key === today && !isSelected ? 'ring-1 ring-stone-900' : ''}`}
             >
               {date.getDate()}
               {count > 0 && (
-                <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-accent-500'}`} />
+                <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-accent-500' : 'bg-accent-500'}`} />
               )}
             </button>
           )
         })}
       </div>
 
-      <div className="mt-6">
-        <h3 className="mb-3 font-bold text-gray-900">
+      <div className="mt-8 border-t border-stone-100 pt-6">
+        <h3 className="mb-4 text-[15px] font-display font-semibold tracking-[0.02em] text-stone-900">
           {formatDate(`${selected}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' })}
         </h3>
         {selectedAdventures.length === 0 ? (
-          <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">No adventures on this day — pick a highlighted date.</p>
+          <p className="rounded-md bg-stone-50 p-4 text-sm text-stone-500">No adventures on this day — pick a highlighted date.</p>
         ) : (
           <ul className="space-y-3">
             {selectedAdventures.map((a) => (
-              <li key={a.id} className="flex flex-col gap-3 rounded-xl border border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <li key={a.id} className="flex flex-col gap-3 rounded-md border border-stone-200 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold">{a.title}</p>
+                    <p className="font-extrabold tracking-tight">{a.title}</p>
                     {a.difficulty && (
-                      <span className={`rounded-full px-2 py-0.5 text-xs ${difficultyClass(a.difficulty)}`}>{a.difficulty}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-sm font-display font-medium tracking-[0.02em] ring-1 ${difficultyClass(a.difficulty)}`}>{a.difficulty}</span>
                     )}
                   </div>
-                  <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-gray-600">
+                  <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-stone-600">
                     <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {a.time}</span>
                     <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {a.location}</span>
                     <span>{priceLabel(a.price)}</span>
@@ -117,7 +117,7 @@ export default function Calendar({ adventures, onBook }: CalendarProps) {
                 <button
                   onClick={() => onBook(a)}
                   disabled={a.spotsRemaining <= 0}
-                  className="btn-adventure shrink-0 px-5 py-2 text-sm disabled:opacity-50"
+                  className="btn btn-primary btn-sm shrink-0"
                 >
                   {a.spotsRemaining <= 0 ? 'Full' : `Book · ${a.spotsRemaining} left`}
                 </button>

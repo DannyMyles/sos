@@ -1,170 +1,192 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
-import { Compass, Eye, MessageCircle, Sparkles } from 'lucide-react'
+import { Compass, Eye } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
+import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
 import { getSite, pageHeader, waLink } from '@/lib/site'
+import { COACHES } from '@/lib/team'
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
-export const metadata = { title: 'About Us' }
-export const dynamic = 'force-dynamic'
+export const metadata: Metadata = {
+  title: 'About Us',
+  description:
+    'Meet Source of Adventure: certified coaches Mark Sila, Teddy Mist and Edu Shark, turning fitness into an adventure across Kenya.',
+}
 
-const ACCENTS = [
-  { ring: 'from-accent-900/50', chip: 'bg-accent-100 text-accent-800' },
-  { ring: 'from-emerald-900/50', chip: 'bg-emerald-100 text-emerald-800' },
-  { ring: 'from-sky-900/50', chip: 'bg-sky-100 text-sky-800' },
+const philosophy = [
+  { title: 'Personalized approach', text: 'Custom programs tailored to your fitness level and adventure goals.' },
+  { title: 'High-energy sessions', text: 'Dynamic aerobics and cardio that keep workouts exciting and effective.' },
+  { title: 'Adventure integration', text: 'Training that prepares you for real-world challenges and outdoor activities.' },
 ]
 
-/** Everything on this page is edited in Admin → Settings (About, Team, Values). */
+const VALUES = [
+  { title: 'Expert training', text: 'Professional guidance from certified fitness experts.' },
+  { title: 'Energy & fun', text: 'High-energy workouts that make fitness enjoyable.' },
+  { title: 'Adventure spirit', text: 'Every workout is a step toward your next adventure.' },
+]
+
+export const dynamic = 'force-dynamic'
+
+const DEFAULT_STORY =
+  'Source of Adventure exists to get people outside. We run guided group adventures, private trips and outdoor activities across Kenya, backed by certified coaches who train you for the trail.'
+
+/** Copy, team and values can be edited in Admin → Settings; until they are, the defaults below are shown. */
 export default async function About() {
   const site = await getSite()
   const about = site.settings.about ?? {}
-  const team = site.settings.team ?? []
-  const values = site.settings.values ?? []
-  const stats = site.settings.stats ?? []
   const header = pageHeader(site, 'about', {
     eyebrow: 'About us',
-    title: 'Fitness, but make it an',
+    title: 'Built for',
     highlight: 'adventure',
-    subtitle: about.body || 'Where passion for the outdoors meets excellence in fitness training.',
+    subtitle: 'Guided adventures across Kenya, led by certified coaches and outdoor experts.',
     imageUrl: about.imageUrl || '/all.jpeg',
   })
+  const story = (about.story || DEFAULT_STORY).split(/\n{2,}/)
+  const coaches = site.settings.team?.length
+    ? site.settings.team.map((m) => ({
+        name: m.name,
+        first: m.name.split(' ')[0],
+        role: m.role,
+        description: m.bio,
+        expertise: m.expertise ?? [],
+        image: m.imageUrl || '/logo.png',
+      }))
+    : COACHES
+  const values = site.settings.values?.length ? site.settings.values : VALUES
 
   return (
     <>
       <Navigation />
-      <main className="min-h-screen">
+      <main id="main">
         <PageHeader
           eyebrow={header.eyebrow}
           title={header.title}
           highlight={header.highlight}
           subtitle={header.subtitle}
           image={header.imageUrl}
-          focus="center 35%"
+          focus="center 38%"
         />
 
-        {(about.mission || about.vision) && (
-          <section className="bg-white py-16 md:py-20">
-            <div className="container mx-auto grid gap-6 px-4 md:grid-cols-2">
-              {[
-                { icon: Compass, title: 'Our Mission', text: about.mission },
-                { icon: Eye, title: 'Our Vision', text: about.vision },
-              ]
-                .filter((c) => c.text)
-                .map(({ icon: Icon, title, text }) => (
-                  <div key={title} className="reveal rounded-3xl border border-stone-100 bg-gradient-to-b from-accent-50/60 to-white p-8">
-                    <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent-500 text-white">
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <h2 className="mb-3 text-2xl font-bold text-stone-900">{title}</h2>
-                    <p className="text-stone-600">{text}</p>
-                  </div>
-                ))}
-            </div>
-          </section>
-        )}
-
-        {about.story && (
-          <section className="py-16 md:py-20">
-            <div className="container mx-auto max-w-3xl px-4">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-600">Our story</p>
-              <h2 className="mb-6 text-3xl font-extrabold tracking-tight md:text-4xl">{about.headline || 'How it started'}</h2>
-              <div className="space-y-4 text-lg leading-relaxed text-stone-700">
-                {about.story.split(/\n{2,}/).map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {stats.length > 0 && (
-          <section className="py-12">
-            <div className="container mx-auto grid grid-cols-2 gap-4 px-4 md:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="rounded-2xl bg-stone-900 p-6 text-center text-white">
-                  <p className="text-3xl font-extrabold text-accent-400">{s.value}</p>
-                  <p className="text-sm text-white/70">{s.label}</p>
-                </div>
+        {/* Mission & vision */}
+        <section className="section bg-[var(--paper)]">
+          <div className="shell grid gap-14 lg:grid-cols-12 lg:gap-20">
+            <div className="lg:col-span-5">
+              <p className="reveal eyebrow">Our story</p>
+              <h2 className="reveal headline headline-md mt-5 text-stone-900">
+                Not a chore. <span className="text-accent-500">An adventure.</span>
+              </h2>
+              {story.map((para, i) => (
+                <p key={i} className={`reveal lede ${i === 0 ? 'mt-7' : 'mt-4'}`}>{para}</p>
               ))}
             </div>
-          </section>
-        )}
-
-        {team.length > 0 && (
-          <section className="bg-gradient-to-b from-white to-stone-50 py-16 md:py-20">
-            <div className="container mx-auto px-4">
-              <div className="mb-12 text-center">
-                <h2 className="mb-4 text-3xl font-bold md:text-4xl">Meet the team</h2>
-                <p className="mx-auto max-w-3xl text-lg text-stone-600">
-                  Certified professionals with years of experience in fitness training, wellness coaching and adventure sports.
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+              <article className="reveal reveal-delay-1 card p-8 md:p-10">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md bg-accent-500 text-white">
+                  <Compass className="h-5 w-5" />
+                </span>
+                <h3 className="mt-8 text-xl font-display font-semibold uppercase text-stone-900">Our mission</h3>
+                <p className="mt-4 leading-relaxed text-stone-500">
+                  {about.mission ||
+                    'To inspire individuals to transform their fitness journey into an adventure, combining expert training with exciting physical challenges that build strength, confidence, and vitality.'}
                 </p>
-              </div>
-              <div className={`grid gap-8 ${team.length >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2'}`}>
-                {team.map((member, i) => {
-                  const accent = ACCENTS[i % ACCENTS.length]
-                  const [first, ...rest] = member.name.split(' ')
-                  return (
-                    <article key={member.name} className="group flex flex-col overflow-hidden rounded-3xl border border-stone-100 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
-                      <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
-                        {member.imageUrl && (
-                          <Image
-                            src={member.imageUrl}
-                            alt={member.name}
-                            fill
-                            unoptimized={/^https?:/.test(member.imageUrl)}
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            className="object-cover object-top"
-                          />
-                        )}
-                        <div className={`absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t ${accent.ring} to-transparent`} />
-                        <div className="absolute bottom-4 left-5 text-white drop-shadow-lg">
-                          <h3 className="text-xl font-bold">{first}</h3>
-                          {rest.length > 0 && <p className="font-medium text-white/90">{rest.join(' ')}</p>}
-                        </div>
-                      </div>
-                      <div className="flex flex-1 flex-col p-6">
-                        <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-accent-600">{member.role}</p>
-                        <p className="mb-6 leading-relaxed text-stone-600">{member.bio}</p>
-                        {member.expertise && member.expertise.length > 0 && (
-                          <div className="mb-6 flex flex-wrap gap-2">
-                            {member.expertise.map((skill) => (
-                              <span key={skill} className={`rounded-full px-3 py-1.5 text-sm font-medium ${accent.chip}`}>{skill}</span>
-                            ))}
-                          </div>
-                        )}
-                        <a
-                          href={waLink(site, `Hi ${site.name}! I'd like to train with ${first}.`)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1ebe5b]"
-                        >
-                          <MessageCircle className="h-4 w-4" /> Train with {first}
-                        </a>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
+              </article>
+              <article className="reveal reveal-delay-2 card bg-stone-950 p-8 text-white md:p-10 sm:translate-y-10">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md bg-white text-stone-950">
+                  <Eye className="h-5 w-5" />
+                </span>
+                <h3 className="mt-8 text-xl font-display font-semibold uppercase">Our vision</h3>
+                <p className="mt-4 leading-relaxed text-white/65">
+                  {about.vision ||
+                    'Creating a world where fitness is not a chore but an adventure, where every workout brings joy and every achievement builds a stronger, healthier community.'}
+                </p>
+              </article>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
-        {values.length > 0 && (
-          <section className="bg-white py-16 md:py-20">
-            <div className="container mx-auto px-4">
-              <h2 className="mb-12 text-center text-3xl font-bold md:text-4xl">What we stand for</h2>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {values.map((v) => (
-                  <div key={v.title} className="reveal rounded-2xl border border-stone-100 p-6">
-                    <Sparkles className="mb-3 h-6 w-6 text-accent-500" />
-                    <h3 className="mb-2 text-lg font-bold text-stone-900">{v.title}</h3>
-                    <p className="text-stone-600">{v.text}</p>
+        {/* Team */}
+        <section id="team" className="section border-t border-stone-200 bg-white">
+          <div className="shell">
+            <SectionHeading
+              eyebrow="The crew"
+              title={<>Meet your <span className="text-accent-500">coaches</span></>}
+              intro="Certified professionals with experience in fitness training, wellness coaching and adventure sports, here to guide every step."
+            />
+            <div className="grid gap-8 md:grid-cols-3">
+              {coaches.map((c, i) => (
+                <article key={c.name} className={`reveal reveal-delay-${(i % 3) + 1} group flex flex-col`}>
+                  <div className="reveal-clip relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-200">
+                    <Image
+                      src={c.image}
+                      alt={c.name}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      unoptimized={/^https?:/.test(c.image) && !c.image.startsWith('https://images.unsplash.com/')}
+                      className="zoom-img object-cover object-top"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/10 to-transparent" aria-hidden />
+                    <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                      <p className="text-sm font-display font-medium tracking-[0.02em] text-accent-400">{c.role}</p>
+                      <h3 className="display mt-2 text-3xl">{c.name}</h3>
+                    </div>
                   </div>
-                ))}
-              </div>
+                  <p className="mt-6 flex-1 leading-relaxed text-stone-600">{c.description}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${c.first}'s specializations`}>
+                    {c.expertise.map((skill) => (
+                      <li key={skill} className="chip bg-stone-100 text-stone-700">{skill}</li>
+                    ))}
+                  </ul>
+                  <a
+                    href={waLink(site, `Hi ${site.name}! I'd like to train with ${c.first}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline mt-7 w-full"
+                  >
+                    <WhatsAppIcon /> Train with {c.first}
+                  </a>
+                </article>
+              ))}
             </div>
-          </section>
-        )}
+          </div>
+        </section>
+
+        {/* Philosophy */}
+        <section className="grain section bg-stone-950 text-white">
+          <div className="shell">
+            <SectionHeading
+              dark
+              eyebrow="Training philosophy"
+              title={<>Fitness should be an <span className="text-accent-500">adventure</span>, not a routine</>}
+              intro="Led by Mark Sila's expertise, every program we run follows three ideas."
+            />
+            <ol className="grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:grid-cols-3">
+              {philosophy.map((p, i) => (
+                <li key={p.title} className={`reveal reveal-delay-${i + 1} bg-stone-950 p-8 md:p-10`}>
+                  <span className="display text-5xl text-accent-500">0{i + 1}</span>
+                  <h3 className="mt-6 text-lg font-display font-semibold uppercase">{p.title}</h3>
+                  <p className="mt-3 leading-relaxed text-white/60">{p.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Values */}
+        <section className="section bg-[var(--paper)]">
+          <div className="shell">
+            <SectionHeading align="center" eyebrow="What we stand for" title={<>Our core <span className="text-accent-500">values</span></>} />
+            <div className="grid gap-5 md:grid-cols-3">
+              {values.map((v, i) => (
+                <article key={v.title} className={`reveal reveal-delay-${(i % 3) + 1} card border-t-4 border-t-accent-500 p-8 text-center md:p-10`}>
+                  <h3 className="text-xl font-display font-semibold uppercase text-stone-900">{v.title}</h3>
+                  <p className="mt-3 leading-relaxed text-stone-500">{v.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
       <Footer />
     </>

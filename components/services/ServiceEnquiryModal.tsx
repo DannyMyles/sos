@@ -130,8 +130,8 @@ export default function ServiceEnquiryModal({ service, onClose, mode = 'individu
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="svc-title">
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="relative h-28 overflow-hidden rounded-t-3xl bg-stone-800">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="relative h-28 overflow-hidden bg-stone-800">
           {service.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={service.image} alt="" className="h-full w-full object-cover object-[50%_25%] opacity-80" />
@@ -161,7 +161,7 @@ export default function ServiceEnquiryModal({ service, onClose, mode = 'individu
                 {form.email && ' A copy is on its way to your inbox.'}
               </p>
               {done.whatsapp && (
-                <a href={done.whatsapp.url} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-semibold text-white hover:bg-[#1ebe5b]">
+                <a href={done.whatsapp.url} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 bg-[#25D366] py-3.5 font-semibold text-white hover:bg-[#1ebe5b]">
                   <MessageCircle className="h-5 w-5" /> {opened ? 'Open WhatsApp again' : 'Send on WhatsApp'}
                 </a>
               )}
@@ -175,7 +175,7 @@ export default function ServiceEnquiryModal({ service, onClose, mode = 'individu
                   <legend className="mb-1.5 text-sm font-medium text-gray-700">Package</legend>
                   <div className="grid gap-2">
                     {packages.map((p) => (
-                      <label key={p.id} className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3 text-sm ${packageId === p.id ? 'border-accent-500 bg-accent-50' : 'border-gray-200 hover:border-gray-300'}`}>
+                      <label key={p.id} className={`flex cursor-pointer items-start justify-between gap-3 border p-3 text-sm ${packageId === p.id ? 'border-accent-500 bg-accent-50' : 'border-gray-200 hover:border-gray-300'}`}>
                         <span className="flex items-start gap-2">
                           <input type="radio" name="package" checked={packageId === p.id} onChange={() => setPackageId(p.id)} className="mt-0.5 accent-orange-600" />
                           <span>
@@ -223,16 +223,16 @@ export default function ServiceEnquiryModal({ service, onClose, mode = 'individu
                 <textarea id="sv-msg" rows={2} maxLength={2000} value={form.message} onChange={set('message')} className="field" placeholder={corporate ? 'Fitness levels, transport, catering, budget…' : 'Experience level, pickup point, questions…'} />
               </Field>
               {service.bookingRequirements && (
-                <p className="flex items-start gap-2 rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
+                <p className="flex items-start gap-2 bg-stone-50 p-3 text-xs text-stone-600">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" /> {service.bookingRequirements}
                 </p>
               )}
               {error && (
-                <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                <div role="alert" className="flex items-start gap-2 border border-red-200 bg-red-50 p-3 text-sm text-red-600">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
                 </div>
               )}
-              <button type="submit" disabled={submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 font-semibold text-white hover:bg-[#1ebe5b] disabled:opacity-60">
+              <button type="submit" disabled={submitting} className="inline-flex w-full items-center justify-center gap-2 bg-[#25D366] py-3.5 font-semibold text-white hover:bg-[#1ebe5b] disabled:opacity-60">
                 {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
                 {submitting ? 'Sending…' : corporate ? 'Request quote on WhatsApp' : 'Continue on WhatsApp'}
               </button>

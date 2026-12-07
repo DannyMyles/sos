@@ -23,7 +23,7 @@ export default function RevealObserver() {
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
     )
-    const pending = () => document.querySelectorAll('.reveal:not(.is-visible)')
+    const pending = () => document.querySelectorAll('.reveal:not(.is-visible), .reveal-clip:not(.is-visible)')
     const scan = () => pending().forEach((el) => io.observe(el))
 
     let frame = 0

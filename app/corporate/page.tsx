@@ -5,6 +5,7 @@ import PageHeader from '@/components/ui/PageHeader'
 import Footer from '@/components/ui/Footer'
 import PromoBanners from '@/components/home/PromoBanners'
 import FaqList from '@/components/faq/FaqList'
+import SectionHeading from '@/components/ui/SectionHeading'
 import { CorporateGrid, CorporateQuoteForm } from '@/components/services/CorporateOffers'
 import { api, safe } from '@/lib/api'
 import { getSite, pageHeader } from '@/lib/site'
@@ -40,55 +41,56 @@ export default async function CorporatePage() {
   return (
     <>
       <Navigation />
-      <main className="min-h-screen">
-        <PageHeader eyebrow={header.eyebrow} title={header.title} highlight={header.highlight} subtitle={header.subtitle} image={header.imageUrl} focus="center 45%" />
+      <main id="main">
+        <PageHeader eyebrow={header.eyebrow} title={header.title} highlight={header.highlight} subtitle={header.subtitle} image={header.imageUrl} focus="center 45%">
+          <a href="#quote" className="btn btn-primary">Request a quote</a>
+        </PageHeader>
         <PromoBanners banners={banners} />
 
-        <section className="py-16 md:py-20">
-          <div className="container mx-auto px-4">
-            <div className="mb-10 text-center">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-600">Packages</p>
-              <h2 className="text-3xl font-extrabold tracking-tight md:text-5xl">{site.settings.corporate?.headline || 'What we run for teams'}</h2>
-            </div>
+        <section className="section bg-[var(--paper)]">
+          <div className="shell">
+            <SectionHeading
+              eyebrow="Packages"
+              title={site.settings.corporate?.headline || <>What we run <span className="text-accent-500">for teams</span></>}
+              intro="Pick a package to request it, or tell us what you have in mind below."
+            />
             <CorporateGrid services={services.filter((s) => s.audience === 'corporate')} />
           </div>
         </section>
 
-        <section className="bg-white py-16 md:py-20">
-          <div className="container mx-auto px-4">
-            <h2 className="mb-12 text-center text-3xl font-bold md:text-4xl">How group bookings work</h2>
-            <ol className="grid gap-6 md:grid-cols-3">
+        <section className="grain section bg-stone-950 text-white">
+          <div className="shell">
+            <SectionHeading dark eyebrow="How it works" title={<>Group bookings, <span className="text-accent-500">step by step</span></>} />
+            <ol className="grid gap-px overflow-hidden border border-white/10 bg-white/10 md:grid-cols-3">
               {STEPS.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className="reveal rounded-2xl border border-gray-100 bg-gradient-to-b from-accent-50 to-white p-6">
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-500 text-white"><Icon className="h-5 w-5" /></span>
-                    <span className="text-sm font-semibold text-accent-700">Step {i + 1}</span>
-                  </div>
-                  <h3 className="mb-1 text-lg font-bold">{title}</h3>
-                  <p className="text-gray-600">{text}</p>
+                <li key={title} className={`reveal reveal-delay-${i + 1} bg-stone-950 p-8 md:p-10`}>
+                  <span className="flex h-12 w-12 items-center justify-center bg-accent-500 text-white"><Icon className="h-5 w-5" /></span>
+                  <p className="mt-8 font-display text-sm font-medium uppercase tracking-[0.14em] text-accent-400">Step {i + 1}</p>
+                  <h3 className="mt-2 text-lg font-display font-semibold uppercase">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-white/65">{text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section id="quote" className="scroll-mt-24 py-16 md:py-20">
-          <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-5">
-            <div className="lg:col-span-2">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-600">Tailored quote</p>
-              <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Planning something bigger?</h2>
-              <p className="mt-4 text-stone-600">Several groups, a multi-day trip or a mix of activities? Share the basics and we’ll come back with a plan and a clear quote.</p>
+        <section id="quote" className="section scroll-mt-24 bg-[var(--paper)]">
+          <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-5">
+              <p className="reveal eyebrow">Tailored quote</p>
+              <h2 className="reveal headline headline-md mt-4 text-stone-900">Planning something bigger?</h2>
+              <p className="reveal lede mt-5">Several groups, a multi-day trip or a mix of activities? Share the basics and we’ll come back with a plan and a clear quote.</p>
             </div>
-            <div className="rounded-3xl border border-stone-100 bg-white p-6 shadow-sm sm:p-8 lg:col-span-3">
+            <div className="reveal card p-6 sm:p-10 lg:col-span-7">
               <CorporateQuoteForm services={services} />
             </div>
           </div>
         </section>
 
         {faqs.length > 0 && (
-          <section className="bg-white py-16 md:py-20">
-            <div className="container mx-auto max-w-3xl px-4">
-              <h2 className="mb-8 text-center text-3xl font-extrabold tracking-tight">Corporate FAQs</h2>
+          <section className="section bg-white">
+            <div className="shell max-w-4xl">
+              <SectionHeading align="center" eyebrow="FAQ" title={<>Corporate <span className="text-accent-500">questions</span></>} />
               <FaqList faqs={faqs} />
             </div>
           </section>

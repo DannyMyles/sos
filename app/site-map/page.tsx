@@ -13,11 +13,11 @@ function Group({ title, items }: { title: string; items: LinkItem[] }) {
   if (items.length === 0) return null
   return (
     <section className="min-w-0">
-      <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-accent-600">{title}</h2>
+      <h2 className="mb-4 font-display text-[15px] font-medium uppercase tracking-[0.14em] text-accent-600">{title}</h2>
       <ul className="space-y-2">
         {items.map((i) => (
           <li key={`${i.href}-${i.label}`}>
-            <Link href={i.href} className="font-medium text-stone-800 hover:text-accent-700 hover:underline">{i.label}</Link>
+            <Link href={i.href} className="-my-1 inline-block py-2 font-medium text-stone-800 hover:text-accent-700 hover:underline">{i.label}</Link>
             {i.note && <span className="ml-2 text-sm text-stone-500">{i.note}</span>}
           </li>
         ))}
@@ -40,19 +40,22 @@ export default async function SiteMapPage() {
   return (
     <>
       <Navigation />
-      <main className="container mx-auto min-h-screen px-4 py-12 md:py-16">
-        <h1 className="mb-2 text-3xl font-extrabold tracking-tight md:text-5xl">Sitemap</h1>
-        <p className="mb-10 text-stone-600">Every page on the site, plus what’s coming up.</p>
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+      <main id="main" className="shell min-h-screen pb-20 pt-[calc(var(--header-h)+3rem)] md:pb-28">
+        <p className="eyebrow">Sitemap</p>
+        <h1 className="headline headline-lg mt-4 text-stone-900">Every page, <span className="text-accent-500">one list</span></h1>
+        <p className="lede mb-14 mt-4">Every page on the site, plus what’s coming up.</p>
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
           <Group
             title="Book"
             items={[
               { href: '/adventures', label: 'Adventures' },
               { href: '/events', label: 'Events' },
               { href: '/calendar', label: 'Calendar' },
+              { href: '/destinations', label: 'Destinations' },
               { href: '/activities', label: 'Outdoor activities' },
-              { href: '/activities#classes', label: 'Fitness classes' },
+              { href: '/aerobics', label: 'Fitness classes' },
               { href: '/corporate', label: 'Corporate & groups' },
+              { href: '/shop', label: 'Shop' },
             ]}
           />
           <Group
@@ -62,12 +65,15 @@ export default async function SiteMapPage() {
               { href: '/about', label: 'About & team' },
               { href: '/gallery', label: 'Gallery' },
               { href: '/contact', label: 'Contact & FAQs' },
+              { href: '/privacy', label: 'Privacy policy' },
+              { href: '/cookies', label: 'Cookie policy' },
+              { href: '/terms', label: 'Terms' },
             ]}
           />
           <Group title="Upcoming adventures" items={dated(adventures, '/adventures')} />
           <Group title="Upcoming events" items={dated(events, '/events')} />
-          <Group title="Activities" items={byCategory('Outdoor Activity').map((s) => ({ href: '/activities#activities', label: s.title }))} />
-          <Group title="Fitness classes" items={byCategory('Outdoor Fitness').map((s) => ({ href: '/activities#classes', label: s.title, note: s.schedule ?? undefined }))} />
+          <Group title="Activities" items={byCategory('Outdoor Activity').map((s) => ({ href: '/activities', label: s.title }))} />
+          <Group title="Fitness classes" items={byCategory('Outdoor Fitness').map((s) => ({ href: '/aerobics#classes', label: s.title, note: s.schedule ?? undefined }))} />
           <Group title="Corporate packages" items={services.filter((s) => s.audience === 'corporate').map((s) => ({ href: '/corporate', label: s.title }))} />
         </div>
       </main>
