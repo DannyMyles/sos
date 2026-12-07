@@ -19,15 +19,6 @@ export const metadata: Metadata = {
 }
 export const dynamic = 'force-dynamic'
 
-const benefits = [
-  { title: 'Fresh air', text: 'Increased oxygen intake boosts energy levels.' },
-  { title: 'Vitamin D', text: 'Natural sunlight for bone health and mood.' },
-  { title: 'Mental clarity', text: 'Nature reduces stress and improves focus.' },
-  { title: 'Varied terrain', text: 'Natural surfaces challenge balance and stability.' },
-  { title: 'Social connection', text: 'Community building in beautiful settings.' },
-  { title: 'Sustainability', text: 'Eco-friendly workouts without electricity.' },
-]
-
 interface FitnessClass {
   title: string
   description: string
@@ -63,7 +54,8 @@ export default async function Aerobics() {
           service: s,
         }))
       : [...CLASSES]
-  const why = site.settings.highlights?.length ? site.settings.highlights : benefits
+  // Optional "Why outside" list: shown only when filled in under Admin → Settings → Highlights.
+  const why = site.settings.highlights ?? []
 
   return (
     <>
@@ -94,7 +86,7 @@ export default async function Aerobics() {
             <SectionHeading
               eyebrow="Classes"
               title={<>Find your <span className="text-accent-500">outdoor class</span></>}
-              intro="Sessions for every level, from a gentle sunrise stretch to a full bootcamp. Pick a class and message us to join."
+              intro="Coach-led sessions in the fresh air, from a gentle sunrise stretch to a full bootcamp. Each class shows its days, time and level."
             />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {classes.map((c, i) => {
@@ -148,44 +140,9 @@ export default async function Aerobics() {
           </div>
         </section>
 
-        {/* Timetable */}
-        <section className="grain section bg-stone-950 text-white">
-          <div className="shell grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <SectionHeading dark eyebrow="Weekly timetable" title={<>Find a slot <span className="text-accent-500">that fits</span></>} className="!mb-0" />
-            </div>
-            <div className="reveal lg:col-span-8">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Outdoor class timetable</caption>
-                <thead>
-                  <tr className="border-b border-white/15 text-sm font-display font-medium tracking-[0.02em] text-white/70">
-                    <th scope="col" className="py-3 pr-4 font-extrabold">Class</th>
-                    <th scope="col" className="py-3 pr-4 font-extrabold">Days</th>
-                    <th scope="col" className="py-3 pr-4 font-extrabold">Time</th>
-                    <th scope="col" className="hidden py-3 font-extrabold sm:table-cell">Level</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {classes.map((c) => {
-                    const { days, time } = splitSchedule(c.schedule)
-                    return (
-                      <tr key={c.title} className="border-b border-white/10 transition-colors hover:bg-white/[0.03]">
-                        <th scope="row" className="py-4 pr-4 font-extrabold tracking-tight">{c.title}</th>
-                        <td className="py-4 pr-4 text-white/70">{days}</td>
-                        <td className="py-4 pr-4 font-bold text-accent-400">{time}</td>
-                        <td className="hidden py-4 text-white/60 sm:table-cell">{c.level}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
         <TrainingPlans />
 
-        {/* Benefits */}
+        {why.length > 0 && (
         <section className="section bg-white">
           <div className="shell">
             <SectionHeading align="center" eyebrow="Why outside" title={<>Benefits of <span className="text-accent-500">outdoor fitness</span></>} />
@@ -200,6 +157,7 @@ export default async function Aerobics() {
             </div>
           </div>
         </section>
+        )}
       </main>
       <Footer />
     </>

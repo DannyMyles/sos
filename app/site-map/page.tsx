@@ -49,7 +49,6 @@ export default async function SiteMapPage() {
             title="Book"
             items={[
               { href: '/adventures', label: 'Adventures' },
-              { href: '/events', label: 'Events' },
               { href: '/calendar', label: 'Calendar' },
               { href: '/destinations', label: 'Destinations' },
               { href: '/activities', label: 'Outdoor activities' },
@@ -71,7 +70,7 @@ export default async function SiteMapPage() {
             ]}
           />
           <Group title="Upcoming adventures" items={dated(adventures, '/adventures')} />
-          <Group title="Upcoming events" items={dated(events, '/events')} />
+          <Group title="Upcoming events" items={dated(events, '/adventures?show=events')} />
           <Group title="Activities" items={byCategory('Outdoor Activity').map((s) => ({ href: '/activities', label: s.title }))} />
           <Group title="Fitness classes" items={byCategory('Outdoor Fitness').map((s) => ({ href: '/aerobics#classes', label: s.title, note: s.schedule ?? undefined }))} />
           <Group title="Corporate packages" items={services.filter((s) => s.audience === 'corporate').map((s) => ({ href: '/corporate', label: s.title }))} />

@@ -21,7 +21,7 @@ export default function FooterCta() {
         <Link href="/adventures" className="btn btn-dark">
           Book an adventure <ArrowRight className="arrow" />
         </Link>
-        <Link href="/calendar" className="btn btn-outline-light">See the calendar</Link>
+        <Link href="/corporate" className="btn btn-outline-light">Plan a group trip</Link>
       </>
     )
   }

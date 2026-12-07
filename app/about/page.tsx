@@ -158,7 +158,7 @@ export default async function About() {
             <SectionHeading
               dark
               eyebrow="Training philosophy"
-              title={<>Fitness should be an <span className="text-accent-500">adventure</span>, not a routine</>}
+              title={<>How we <span className="text-accent-500">train</span></>}
               intro="Led by Mark Sila's expertise, every program we run follows three ideas."
             />
             <ol className="grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:grid-cols-3">
