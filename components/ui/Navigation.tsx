@@ -11,8 +11,8 @@ import { cartCount, useCart } from '@/lib/cart'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 // The desktop bar keeps only the main destinations; Home is the logo, and
-// Calendar/Activities/Gallery/About stay reachable from the home page, the phone menu and the footer.
-const PRIMARY = ['/adventures', '/events', '/destinations', '/aerobics', '/corporate', '/shop', '/contact']
+// Events (a tab on Adventures), Calendar/Activities/Gallery/About stay reachable from the home page, the phone menu and the footer.
+const PRIMARY = ['/adventures', '/destinations', '/aerobics', '/corporate', '/shop', '/contact']
 const primaryLinks = NAV_LINKS.filter((l) => PRIMARY.includes(l.path))
 
 /**

@@ -138,7 +138,6 @@ export const NAV_LINKS = [
   { name: 'Home', path: '/' },
   { name: 'Adventures', path: '/adventures' },
   { name: 'Destinations', path: '/destinations' },
-  { name: 'Events', path: '/events' },
   { name: 'Calendar', path: '/calendar' },
   { name: 'Activities', path: '/activities' },
   { name: 'Fitness', path: '/aerobics' },

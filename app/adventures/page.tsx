@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { CalendarDays } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
 import Footer from '@/components/ui/Footer'
@@ -12,7 +11,7 @@ import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 export const metadata: Metadata = {
   title: 'Adventures & Tours',
-  description: 'Upcoming hikes, rafting, cycling, climbing and safari trips. Book your spot on WhatsApp.',
+  description: 'Upcoming hikes, rafting, cycling, climbing and safari trips, plus fun runs and meet-ups. Book your spot on WhatsApp.',
 }
 
 export const dynamic = 'force-dynamic'
@@ -37,11 +36,7 @@ export default async function Adventures() {
           subtitle={header.subtitle}
           image={header.imageUrl}
           focus="center 40%"
-        >
-          <Link href="/calendar" className="btn btn-outline-light">
-            <CalendarDays /> View by date
-          </Link>
-        </PageHeader>
+        />
 
         <section className="section bg-[var(--paper)]">
           <div className="shell">
