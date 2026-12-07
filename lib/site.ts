@@ -131,16 +131,16 @@ export function telHref(phone: string | null | undefined) {
 }
 
 /**
- * Site-wide navigation and service content, shared by the header, footer and
- * pages so every link points to the same place.
+ * Site-wide navigation, shared by the header, footer and pages so every link
+ * points to the same place.
  */
 export const NAV_LINKS = [
   { name: 'Home', path: '/' },
   { name: 'Adventures', path: '/adventures' },
-  { name: 'Destinations', path: '/destinations' },
   { name: 'Calendar', path: '/calendar' },
   { name: 'Activities', path: '/activities' },
   { name: 'Fitness', path: '/aerobics' },
+  { name: 'Team building', path: '/team-building' },
   { name: 'Corporate', path: '/corporate' },
   { name: 'Shop', path: '/shop' },
   { name: 'Gallery', path: '/gallery' },
@@ -148,36 +148,14 @@ export const NAV_LINKS = [
   { name: 'Contact', path: '/contact' },
 ] as const
 
-export const SERVICES = [
-  {
-    key: 'adventures',
-    name: 'Group Adventures',
-    href: '/adventures',
-    blurb: 'Rafting, climbing, cycling and safaris on fixed dates. Pick a trip, bring your crew and confirm on WhatsApp.',
-    cta: 'See adventures',
-  },
-  {
-    key: 'private',
-    name: 'Private & Corporate Trips',
-    href: '/corporate',
-    blurb: 'Your team, club or friends on an adventure built around your date and group size.',
-    cta: 'Plan a trip',
-  },
-  {
-    key: 'activities',
-    name: 'Outdoor Activities',
-    href: '/activities',
-    blurb: 'Nature walks, rock climbing, wildlife photography and survival skills.',
-    cta: 'Explore activities',
-  },
-  {
-    key: 'aerobics',
-    name: 'Adventure Fitness',
-    href: '/aerobics',
-    blurb: 'Train for the trail with outdoor HIIT, trail running, bootcamp and yoga, led by certified coaches.',
-    cta: 'View classes',
-  },
-] as const
+/** Outdoor team building (Corporate page and home page). */
+export const TEAM_BUILDING = {
+  text: 'Obstacle courses, relay races, treasure hunts, navigation challenges and problem-solving games outdoors, run by our crew from start to finish.',
+  features: ['Obstacle courses & relays', 'Treasure hunts & navigation', 'Problem-solving games', 'Facilitated debrief'],
+  duration: 'Half or full day',
+  groupSize: '10–300 people',
+  venues: 'Karura, Ngong Hills, Hell’s Gate or out of town',
+} as const
 
 /**
  * Adventure types, matching the categories used for events in the admin, so

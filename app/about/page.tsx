@@ -30,7 +30,7 @@ const VALUES = [
 export const dynamic = 'force-dynamic'
 
 const DEFAULT_STORY =
-  'Source of Adventure exists to get people outside. We run guided group adventures, private trips and outdoor activities across Kenya, backed by certified coaches who train you for the trail.'
+  'Source of Adventure exists to get people outside. We run guided group adventures, private trips, team building and outdoor activities across Kenya, backed by certified coaches who train you for the trail.'
 
 /** Copy, team and values can be edited in Admin → Settings; until they are, the defaults below are shown. */
 export default async function About() {

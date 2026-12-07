@@ -50,9 +50,9 @@ export default async function SiteMapPage() {
             items={[
               { href: '/adventures', label: 'Adventures' },
               { href: '/calendar', label: 'Calendar' },
-              { href: '/destinations', label: 'Destinations' },
               { href: '/activities', label: 'Outdoor activities' },
               { href: '/aerobics', label: 'Fitness classes' },
+              { href: '/team-building', label: 'Team building' },
               { href: '/corporate', label: 'Corporate & groups' },
               { href: '/shop', label: 'Shop' },
             ]}
@@ -63,7 +63,7 @@ export default async function SiteMapPage() {
               { href: '/', label: 'Home' },
               { href: '/about', label: 'About & team' },
               { href: '/gallery', label: 'Gallery' },
-              { href: '/contact', label: 'Contact & FAQs' },
+              { href: '/contact', label: 'Contact' },
               { href: '/privacy', label: 'Privacy policy' },
               { href: '/cookies', label: 'Cookie policy' },
               { href: '/terms', label: 'Terms' },

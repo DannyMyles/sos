@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, CalendarCheck, MapPin, Mountain } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarCheck, Check, MapPin, Mountain } from 'lucide-react'
 import Footer from '@/components/ui/Footer'
 import Navigation from '@/components/ui/Navigation'
 import SectionHeading from '@/components/ui/SectionHeading'
@@ -9,7 +9,7 @@ import UpcomingSection from '@/components/home/UpcomingSection'
 import PromoBanners from '@/components/home/PromoBanners'
 import Testimonials from '@/components/home/Testimonials'
 import { api, content } from '@/lib/api'
-import { ADVENTURE_TYPES, getSite, PHOTOS } from '@/lib/site'
+import { ADVENTURE_TYPES, getSite, PHOTOS, TEAM_BUILDING } from '@/lib/site'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 const STEP_ICONS = [Mountain, CalendarCheck, WhatsAppIcon]
@@ -115,6 +115,35 @@ export default async function Home() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* Team building */}
+        <section className="grain section overflow-hidden bg-stone-950 text-white">
+          <div className="shell grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="reveal-clip relative aspect-[4/3] overflow-hidden bg-stone-800 lg:col-span-6 lg:aspect-[5/4]">
+              <Image src="/all.jpeg" alt={`The ${site.name} crew`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: 'center 30%' }} />
+            </div>
+            <div className="lg:col-span-6">
+              <p className="reveal eyebrow eyebrow-light">For companies, schools &amp; groups</p>
+              <h2 className="reveal headline headline-lg mt-5">
+                Team building, <span className="text-accent-500">outdoors.</span>
+              </h2>
+              <p className="reveal mt-6 text-lg leading-relaxed text-white/70">{TEAM_BUILDING.text}</p>
+              <ul className="reveal mt-7 grid gap-3 sm:grid-cols-2">
+                {TEAM_BUILDING.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-white/85">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-400" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link href="/team-building" className="btn btn-primary">
+                  Plan a team day <ArrowRight className="arrow" />
+                </Link>
+                <Link href="/corporate#quote" className="btn btn-outline-light">Request a quote</Link>
+              </div>
+            </div>
           </div>
         </section>
 
