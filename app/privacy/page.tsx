@@ -41,8 +41,8 @@ export default function Privacy() {
               <h2>What we collect</h2>
               <ul>
                 <li>
-                  <strong>Bookings:</strong> your name, phone number, the number of people in your group and any note
-                  you add, so we can hold your spot and confirm it with you.
+                  <strong>Bookings:</strong> your name, phone number, the number of people in your group and, if you add
+                  them, your email address and a note, so we can hold your spot and confirm it with you.
                 </li>
                 <li>
                   <strong>Shop orders:</strong> your name, phone number, delivery location, the items you ordered and,
@@ -52,6 +52,11 @@ export default function Privacy() {
                 <li>
                   <strong>Contact form:</strong> your name, phone number, optional email address, the topic you choose
                   and your message.
+                </li>
+                <li>
+                  <strong>Quote and activity enquiries:</strong> your name, phone number and email address, your
+                  company, school or group, the number of people, a preferred date and location if you give them, and
+                  your message, so we can prepare a plan and a quote.
                 </li>
                 <li>
                   <strong>Newsletter:</strong> your email address, if you choose to subscribe.

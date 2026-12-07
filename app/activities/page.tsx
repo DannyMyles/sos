@@ -60,7 +60,7 @@ export default async function Activities() {
             <SectionHeading
               eyebrow="Ways to get out"
               title={<>Pick your <span className="text-accent-500">kind of wild</span></>}
-              intro="Book an activity or ask about it and we’ll share the details, the next date and what to bring."
+              intro="Ask about any activity and we’ll share the details, the next date and what to bring."
             />
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
@@ -119,7 +119,7 @@ export default async function Activities() {
             </div>
 
             <div className="reveal mt-16 flex flex-col items-center gap-5 text-center">
-              <p className="lede max-w-xl">Prefer a fixed date with a group? Our scheduled adventures are open for booking now.</p>
+              <p className="lede max-w-xl">Prefer a fixed date with a group? See our scheduled adventures and pick a date.</p>
               <Link href="/adventures" className="btn btn-primary">
                 See upcoming adventures <ArrowRight className="arrow" />
               </Link>

@@ -35,8 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/', 'weekly', 1, adventures),
     // Events are a tab on /adventures (/events redirects there).
     page('/adventures', 'daily', 0.9, adventures && events ? (adventures > events ? adventures : events) : adventures ?? events),
-    page('/destinations', 'monthly', 0.8),
     page('/activities', 'weekly', 0.8),
+    page('/team-building', 'monthly', 0.8),
     page('/aerobics', 'weekly', 0.7),
     page('/corporate', 'monthly', 0.8),
     page('/calendar', 'daily', 0.6, adventures),

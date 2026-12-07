@@ -69,7 +69,7 @@ export default async function Aerobics() {
           image={header.imageUrl}
           focus="center 40%"
         >
-          <a href="#plans" className="btn btn-primary">See plans &amp; rates</a>
+          <a href="#plans" className="btn btn-primary">See training plans</a>
           <a
             href={waLink(site, `Hi ${site.name}! I’d like to join an outdoor fitness class.`)}
             target="_blank"

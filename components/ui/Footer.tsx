@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUp, Clock, Mail, MapPin, Phone } from 'lucide-react'
-import { getSite, NAV_LINKS, SERVICES, telHref, waLink } from '@/lib/site'
+import { getSite, NAV_LINKS, telHref, waLink } from '@/lib/site'
 import NewsletterForm from './NewsletterForm'
 import CookieSettingsButton from './CookieSettingsButton'
 import FooterCta from './FooterCta'
@@ -84,23 +84,12 @@ export default async function Footer({ cta = true }: { cta?: boolean }) {
               </a>
             </div>
 
-            <nav aria-label="Explore" className="lg:col-span-2">
+            <nav aria-label="Explore" className="col-span-2 lg:col-span-5">
               <h3 className={heading}>Explore</h3>
-              <ul className="space-y-3">
+              <ul className="columns-2 gap-x-6 sm:columns-3 [&>li]:mb-3">
                 {NAV_LINKS.map((l) => (
                   <li key={l.path}>
                     <Link href={l.path} className={link}>{l.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <nav aria-label="What we do" className="lg:col-span-3">
-              <h3 className={heading}>What we do</h3>
-              <ul className="space-y-3">
-                {SERVICES.map((s) => (
-                  <li key={s.key}>
-                    <Link href={s.href} className={link}>{s.name}</Link>
                   </li>
                 ))}
               </ul>

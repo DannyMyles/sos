@@ -11,8 +11,8 @@ import { cartCount, useCart } from '@/lib/cart'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 
 // The desktop bar keeps only the main destinations; Home is the logo, and
-// Events (a tab on Adventures), Calendar/Activities/Gallery/About stay reachable from the home page, the phone menu and the footer.
-const PRIMARY = ['/adventures', '/destinations', '/aerobics', '/corporate', '/shop', '/contact']
+// Events and places (sections of Adventures), Calendar/Activities/Gallery/About stay reachable from the home page, the phone menu and the footer.
+const PRIMARY = ['/adventures', '/aerobics', '/team-building', '/corporate', '/shop', '/contact']
 const primaryLinks = NAV_LINKS.filter((l) => PRIMARY.includes(l.path))
 
 /**
@@ -74,13 +74,13 @@ export default function Navigation() {
         <div className="shell-wide flex h-[var(--header-h)] items-center justify-between gap-3 sm:gap-6">
           <Link href="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-3" aria-label={`${site.name} home`}>
             <Image src="/logo.png" alt="" width={64} height={64} priority className="h-10 w-10 shrink-0 min-[380px]:h-12 min-[380px]:w-12 sm:h-14 sm:w-14" />
-            <span className="leading-none">
+            <span className="leading-none lg:max-xl:hidden">
               <span className={`block whitespace-nowrap font-display text-base font-semibold uppercase tracking-wide transition-colors min-[380px]:text-lg sm:text-xl ${solid ? 'text-stone-900' : 'text-white'}`}>{site.name}</span>
               <span className={`mt-1 block whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.18em] min-[380px]:text-[13px] min-[380px]:tracking-[0.24em] ${solid ? 'text-accent-600' : 'text-accent-400'}`}>Fun &amp; Fitness</span>
             </span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex xl:gap-3">
+          <nav aria-label="Main" className="hidden items-center lg:flex xl:gap-1 2xl:gap-3">
             {primaryLinks.map((l) => {
               const active = isActive(l.path)
               return (
@@ -88,7 +88,7 @@ export default function Navigation() {
                   key={l.path}
                   href={l.path}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative px-3 py-2.5 font-display text-base font-medium uppercase tracking-[0.08em] transition-colors xl:px-4 ${
+                  className={`relative whitespace-nowrap px-2.5 py-2.5 font-display text-[15px] font-medium uppercase tracking-[0.06em] transition-colors xl:px-3 xl:text-base xl:tracking-[0.08em] 2xl:px-4 ${
                     solid
                       ? active
                         ? 'text-accent-600'
@@ -99,7 +99,7 @@ export default function Navigation() {
                   }`}
                 >
                   {l.name}
-                  {active && <span className="absolute inset-x-3 bottom-0 h-0.5 bg-accent-500 xl:inset-x-4" aria-hidden />}
+                  {active && <span className="absolute inset-x-2.5 bottom-0 h-0.5 bg-accent-500 xl:inset-x-3 2xl:inset-x-4" aria-hidden />}
                 </Link>
               )
             })}

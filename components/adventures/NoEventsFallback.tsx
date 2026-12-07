@@ -110,7 +110,7 @@ export default function NoEventsFallback({ privateTrip = true, kind = 'adventure
           </span>
         </span>
         <span className="link-arrow shrink-0">
-          See the timetable <ArrowRight />
+          See the classes <ArrowRight />
         </span>
       </Link>
     </div>

@@ -28,7 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: site.name,
       title,
       description,
-      images: [{ url: '/all.jpeg', width: 1202, height: 1600, alt: `The ${site.name} crew` }],
     },
     twitter: { card: 'summary_large_image' },
   }
