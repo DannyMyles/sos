@@ -9,7 +9,7 @@ import HomeHero from '@/components/home/HomeHero'
 import UpcomingSection from '@/components/home/UpcomingSection'
 import PromoBanners from '@/components/home/PromoBanners'
 import Testimonials from '@/components/home/Testimonials'
-import { api, safe } from '@/lib/api'
+import { api, content } from '@/lib/api'
 import { ADVENTURE_TYPES, getSite, PHOTOS, SERVICES } from '@/lib/site'
 import { COACHES } from '@/lib/team'
 import { ACTIVITIES } from '@/lib/activities'
@@ -51,7 +51,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function Home() {
   // Promo banners, testimonials and the booking steps are managed in the admin; each section hides when empty.
-  const [site, banners, testimonials] = await Promise.all([getSite(), safe(api.banners('home'), []), safe(api.testimonials(), [])])
+  const [site, banners, testimonials] = await Promise.all([getSite(), content(() => api.banners('home')), content(() => api.testimonials())])
   const steps = (site.settings.steps?.length ? site.settings.steps : DEFAULT_STEPS).map((s, i) => ({ ...s, icon: STEP_ICONS[i % STEP_ICONS.length] }))
 
   return (

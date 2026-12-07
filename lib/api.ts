@@ -4,6 +4,8 @@
  * Browser calls go to same-origin `/api/...` (proxy.ts adds `X-App-Key: sos`);
  * server calls (metadata, sitemap) go straight to BACKEND_URL with the header.
  */
+import { STATIC_CONTENT } from './site'
+
 export const APP_KEY = process.env.NEXT_PUBLIC_APP_KEY || 'sos'
 const BACKEND_URL = (process.env.BACKEND_URL || 'http://localhost:4000').replace(/\/+$/, '')
 
@@ -275,6 +277,11 @@ export const api = {
 }
 
 /** Never throws: a failed optional section just renders nothing. */
+/** Admin-managed content lists (services, FAQs, banners, testimonials): empty in presentation mode, so the built-in content shows. */
+export function content<T>(load: () => Promise<T[]>): Promise<T[]> {
+  return STATIC_CONTENT ? Promise.resolve([]) : safe(load(), [])
+}
+
 export async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
   try {
     return await promise
