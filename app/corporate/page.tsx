@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { ClipboardList, Handshake, PartyPopper } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowRight, ClipboardList, Handshake, MapPin, PartyPopper } from 'lucide-react'
 import Navigation from '@/components/ui/Navigation'
 import PageHeader from '@/components/ui/PageHeader'
 import Footer from '@/components/ui/Footer'
@@ -7,14 +8,35 @@ import PromoBanners from '@/components/home/PromoBanners'
 import FaqList from '@/components/faq/FaqList'
 import SectionHeading from '@/components/ui/SectionHeading'
 import { CorporateGrid, CorporateQuoteForm } from '@/components/services/CorporateOffers'
-import { api, safe } from '@/lib/api'
-import { getSite, pageHeader } from '@/lib/site'
+import { api, content } from '@/lib/api'
+import { ADVENTURE_TYPES, getSite, pageHeader, PHOTOS } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Corporate & Group Adventures',
   description: 'Team hikes, outdoor team-building, adventure days and retreats for companies, schools and groups in Kenya. Request a tailored quote.',
 }
 export const dynamic = 'force-dynamic'
+
+/** Shown until corporate packages are published: the adventures we already run, offered as private group trips. */
+function GroupTrips() {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      {ADVENTURE_TYPES.map((t) => (
+        <a key={t.category} href="#quote" className="reveal card group overflow-hidden">
+          <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
+            <Image src={PHOTOS[t.image]} alt={t.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="zoom-img object-cover" />
+          </div>
+          <div className="p-6">
+            <h3 className="font-display text-xl font-semibold uppercase text-stone-900">{t.name}</h3>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-stone-500"><MapPin className="h-3.5 w-3.5" /> {t.place}</p>
+            <p className="mt-3 text-stone-600">A private {t.name.toLowerCase()} day for your group, on your date.</p>
+            <span className="link-arrow mt-5">Request a quote <ArrowRight /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  )
+}
 
 const STEPS = [
   { icon: ClipboardList, title: 'Tell us about your group', text: 'Pick a package or describe your idea — group size, dates, location and goals.' },
@@ -26,9 +48,9 @@ const STEPS = [
 export default async function CorporatePage() {
   const [site, services, banners, faqs] = await Promise.all([
     getSite(),
-    safe(api.services({ audience: 'corporate' }), []),
-    safe(api.banners('corporate'), []),
-    safe(api.faqs('Corporate'), []),
+    content(() => api.services({ audience: 'corporate' })),
+    content(() => api.banners('corporate')),
+    content(() => api.faqs('Corporate')),
   ])
   const header = pageHeader(site, 'corporate', {
     eyebrow: 'Corporate & groups',
@@ -54,7 +76,7 @@ export default async function CorporatePage() {
               title={site.settings.corporate?.headline || <>What we run <span className="text-accent-500">for teams</span></>}
               intro="Pick a package to request it, or tell us what you have in mind below."
             />
-            <CorporateGrid services={services.filter((s) => s.audience === 'corporate')} />
+            {services.length > 0 ? <CorporateGrid services={services.filter((s) => s.audience === 'corporate')} /> : <GroupTrips />}
           </div>
         </section>
 

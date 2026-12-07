@@ -7,7 +7,7 @@ import PageHeader from '@/components/ui/PageHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
 import { getSite, pageHeader, PHOTOS, waLink } from '@/lib/site'
-import { api, safe, servicePriceLabel, type Service } from '@/lib/api'
+import { api, servicePriceLabel, type Service, content } from '@/lib/api'
 import { ACTIVITIES } from '@/lib/activities'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 import EnquireButton from '@/components/services/EnquireButton'
@@ -35,7 +35,7 @@ interface Item {
  * Until any are published, the page shows the built-in list with a WhatsApp link.
  */
 export default async function Activities() {
-  const [site, services] = await Promise.all([getSite(), safe(api.services({ category: 'Outdoor Activity' }), [])])
+  const [site, services] = await Promise.all([getSite(), content(() => api.services({ category: 'Outdoor Activity' }))])
   const header = pageHeader(site, 'activities', {
     eyebrow: 'Outdoor activities',
     title: 'Something for',

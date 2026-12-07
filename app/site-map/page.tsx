@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navigation from '@/components/ui/Navigation'
 import Footer from '@/components/ui/Footer'
-import { api, formatDate, safe } from '@/lib/api'
+import { api, formatDate, safe, content } from '@/lib/api'
 
 export const metadata: Metadata = { title: 'Sitemap', description: 'Every page on Source of Adventure in one place.' }
 export const revalidate = 300
@@ -31,7 +31,7 @@ export default async function SiteMapPage() {
   const [adventures, events, services] = await Promise.all([
     safe(api.adventures({ upcoming: true, kind: 'adventure' }), []),
     safe(api.adventures({ upcoming: true, kind: 'event' }), []),
-    safe(api.services(), []),
+    content(() => api.services()),
   ])
   const byCategory = (c: string) => services.filter((s) => s.category === c)
   const dated = (list: typeof adventures, href: string) =>

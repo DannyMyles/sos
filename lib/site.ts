@@ -79,6 +79,21 @@ export const FALLBACK_SITE: SiteInfo = {
   settings: { hours: HOURS },
 }
 
+/**
+ * Presentation mode: page wording, photos and the activity/class/package lists
+ * come from this codebase instead of Admin → Settings / Activities & classes.
+ * Live data still loads: adventure & event dates, bookings, enquiries, the shop
+ * and contact details. Set NEXT_PUBLIC_STATIC_CONTENT=off at go-live.
+ */
+export const STATIC_CONTENT = process.env.NEXT_PUBLIC_STATIC_CONTENT !== 'off'
+
+/** In presentation mode keep only business facts from the settings, not page copy. */
+function liveSettings(settings: SiteSettings): SiteSettings {
+  if (!STATIC_CONTENT) return settings
+  const { hours, social, secondaryEmail, mapUrl } = settings
+  return { hours: hours || HOURS, social, secondaryEmail, mapUrl }
+}
+
 const BACKEND_URL = (process.env.BACKEND_URL || 'http://localhost:4000').replace(/\/+$/, '')
 const APP_KEY = process.env.NEXT_PUBLIC_APP_KEY || 'sos'
 
@@ -91,7 +106,8 @@ export async function getSite(): Promise<SiteInfo> {
     })
     if (!res.ok) throw new Error(String(res.status))
     const data = (await res.json()) as SiteInfo
-    return { ...FALLBACK_SITE, ...data, settings: data.settings ?? {} }
+    const site = { ...FALLBACK_SITE, ...data, settings: liveSettings(data.settings ?? {}) }
+    return STATIC_CONTENT ? { ...site, tagline: FALLBACK_SITE.tagline } : site
   } catch {
     return FALLBACK_SITE
   }

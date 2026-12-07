@@ -6,7 +6,7 @@ import PageHeader from '@/components/ui/PageHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
 import Footer from '@/components/ui/Footer'
 import { getSite, pageHeader, PHOTOS, waLink } from '@/lib/site'
-import { api, safe, type Service } from '@/lib/api'
+import { api, type Service, content } from '@/lib/api'
 import { CLASSES, splitSchedule } from '@/lib/classes'
 import EnquireButton from '@/components/services/EnquireButton'
 import TrainingPlans from '@/components/fitness/TrainingPlans'
@@ -43,7 +43,7 @@ interface FitnessClass {
  * until any are published, the built-in timetable is shown.
  */
 export default async function Aerobics() {
-  const [site, services] = await Promise.all([getSite(), safe(api.services({ category: 'Outdoor Fitness' }), [])])
+  const [site, services] = await Promise.all([getSite(), content(() => api.services({ category: 'Outdoor Fitness' }))])
   const header = pageHeader(site, 'aerobics', {
     eyebrow: 'Adventure fitness',
     title: 'Train for the',

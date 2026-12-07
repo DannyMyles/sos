@@ -7,7 +7,7 @@ import ContactForm from '@/components/contact/ContactForm'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon'
 import FaqList from '@/components/faq/FaqList'
 import SectionHeading from '@/components/ui/SectionHeading'
-import { api, safe } from '@/lib/api'
+import { api, content } from '@/lib/api'
 import { getSite, pageHeader, PHOTOS, telHref, waLink } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function Contact() {
-  const [site, faqs] = await Promise.all([getSite(), safe(api.faqs(), [])])
+  const [site, faqs] = await Promise.all([getSite(), content(() => api.faqs())])
   const header = pageHeader(site, 'contact', {
     eyebrow: 'Contact',
     title: 'Let’s plan your',
